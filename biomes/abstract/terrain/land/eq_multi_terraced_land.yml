@@ -35,7 +35,7 @@ terrain:
       ) * biomeInfluence(x,z)
     variables: *variables
     samplers:
-      detail: # Creates bubbly looking terrain
+      detail: &mtlDetail # Creates bubbly looking terrain
         dimensions: 2
         type: DOMAIN_WARP
         amplitude: 5
@@ -52,7 +52,7 @@ terrain:
             sampler:
               type: CELLULAR
               frequency: 0.07
-      terraceVariation:
+      terraceVariation: &mtlTerraceVariation
         dimensions: 2
         type: FBM
         octaves: 3
@@ -61,7 +61,7 @@ terrain:
           type: OPEN_SIMPLEX_2
           frequency: 0.0015
     functions:
-      combine:
+      combine: &mtlCombine
         arguments:
           - x
           - at
@@ -117,6 +117,99 @@ terrain:
                 scale3, offset3, 0, depth
               )
             functions: $math/functions/terrace.yml:functions
+
+  # Shared terrace blend (Terra fork terrain.terrace, prototype): the same surface as `sampler` above
+  # wherever this biome is alone, written as parameters so the fork can blend them with neighbours.
+  # In block units: height = S*in, steps = S*terraceScale*k/3 with S = min(scale, maxHeight-E-base).
+  terrace:
+    anchor:
+      dimensions: 2
+      type: EXPRESSION
+      variables: *variables
+      expression: base + elevationDetailedBlockHeight(x,z)
+    fade:
+      dimensions: 2
+      type: EXPRESSION
+      expression: biomeInfluence(x,z)
+    height:
+      dimensions: 2
+      type: EXPRESSION
+      variables: *variables
+      expression: min(scale,maxHeight(x,z)-elevationDetailedBlockHeight(x,z)-base) * terraceIn(x,z)
+      samplers:
+        terraceIn: &mtlIn
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: combine(elevation(x, z), detailZero, 0, detailFull, detail(x, z) * detailFactor)
+          samplers:
+            detail: *mtlDetail
+          functions:
+            combine: *mtlCombine
+    passes:
+      - profile: PARALINEAR
+        step:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: min(scale,maxHeight(x,z)-elevationDetailedBlockHeight(x,z)-base) * terraceScale*1/3
+        depth:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: lerp(terraceIn(x,z), terraceZero, 0, terraceFull, terraceDepth)
+          functions: $math/functions/interpolation.yml:functions
+          samplers:
+            terraceIn: *mtlIn
+        offset:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: terraceVariation(x, z+1000)*(terraceVariationBase+terraceVariationScaled*0)
+          samplers:
+            terraceVariation: *mtlTerraceVariation
+      - profile: PARALINEAR
+        step:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: min(scale,maxHeight(x,z)-elevationDetailedBlockHeight(x,z)-base) * terraceScale*2/3
+        depth:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: lerp(terraceIn(x,z), terraceZero, 0, terraceFull, terraceDepth)
+          functions: $math/functions/interpolation.yml:functions
+          samplers:
+            terraceIn: *mtlIn
+        offset:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: terraceVariation(x, z+2000)*(terraceVariationBase+terraceVariationScaled*1)
+          samplers:
+            terraceVariation: *mtlTerraceVariation
+      - profile: PARALINEAR
+        step:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: min(scale,maxHeight(x,z)-elevationDetailedBlockHeight(x,z)-base) * terraceScale*3/3
+        depth:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: lerp(terraceIn(x,z), terraceZero, 0, terraceFull, terraceDepth)
+          functions: $math/functions/interpolation.yml:functions
+          samplers:
+            terraceIn: *mtlIn
+        offset:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: terraceVariation(x, z+3000)*(terraceVariationBase+terraceVariationScaled*2)
+          samplers:
+            terraceVariation: *mtlTerraceVariation
 
   sampler-2d:
     dimensions: 2

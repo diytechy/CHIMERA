@@ -26,7 +26,7 @@ terrain:
         30, terraceVariation(x, z+2000)*2, 0, 1
       ) / height * biomeInfluence(x,z)
     samplers:
-      bubbles:
+      bubbles: &tmBubbles
         dimensions: 2
         type: LINEAR
         min: -1
@@ -34,7 +34,7 @@ terrain:
         sampler:
           type: CELLULAR
           frequency: 0.09
-      noise:
+      noise: &tmNoise
         dimensions: 2
         type: DOMAIN_WARP
         amplitude: 0.15
@@ -59,7 +59,7 @@ terrain:
               sampler:
                 type: CELLULAR
                 frequency: 0.005
-      terraceVariation:
+      terraceVariation: &tmTerraceVariation
         dimensions: 2
         type: FBM
         octaves: 3
@@ -67,6 +67,66 @@ terrain:
         sampler:
           type: OPEN_SIMPLEX_2
           frequency: 0.0015
+
+  # Shared terrace blend (Terra fork terrain.terrace, prototype): same surface as `sampler` above
+  # wherever this biome is alone. M = min(height, maxHeight-E-base)/height; relief M*N, steps M*10/20/30.
+  terrace:
+    anchor:
+      dimensions: 2
+      type: EXPRESSION
+      variables: *variables
+      expression: base + elevationDetailedBlockHeight(x,z)
+    fade:
+      dimensions: 2
+      type: EXPRESSION
+      expression: biomeInfluence(x,z)
+    height:
+      dimensions: 2
+      type: EXPRESSION
+      variables: *variables
+      expression: |
+        min(height, maxHeight(x,z) - elevationDetailedBlockHeight(x,z) - base) / height
+        * ((noise(x, z)+1)/2 * height + (-bubbles(x, z)+1)/2 * 10)
+      samplers:
+        noise: *tmNoise
+        bubbles: *tmBubbles
+    passes:
+      - profile: PARABOLIC
+        step:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: min(height, maxHeight(x,z) - elevationDetailedBlockHeight(x,z) - base) / height * 10
+        offset:
+          dimensions: 2
+          type: EXPRESSION
+          expression: terraceVariation(x, z+0)*1
+          samplers:
+            terraceVariation: *tmTerraceVariation
+      - profile: PARABOLIC
+        step:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: min(height, maxHeight(x,z) - elevationDetailedBlockHeight(x,z) - base) / height * 20
+        offset:
+          dimensions: 2
+          type: EXPRESSION
+          expression: terraceVariation(x, z+1000)*1.5
+          samplers:
+            terraceVariation: *tmTerraceVariation
+      - profile: PARABOLIC
+        step:
+          dimensions: 2
+          type: EXPRESSION
+          variables: *variables
+          expression: min(height, maxHeight(x,z) - elevationDetailedBlockHeight(x,z) - base) / height * 30
+        offset:
+          dimensions: 2
+          type: EXPRESSION
+          expression: terraceVariation(x, z+2000)*2
+          samplers:
+            terraceVariation: *tmTerraceVariation
 
   sampler-2d:
     dimensions: 2

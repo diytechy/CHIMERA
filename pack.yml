@@ -19,7 +19,7 @@ blend:
   terrain:
     elevation: 0
     defaults:
-      distance: 3
+      distance: 5
       step: 4
     no-blend-tags:
     #  - subsurface

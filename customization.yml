@@ -23,6 +23,13 @@ biomeSpread:
   distAtFullInfluence: 20
   distAtFullNormDist: 50
 
+  # 1 = biomeInfluence (terrain relief fade) also fades to zero at landmass-cell borders, which is
+  # where land biomes meet. 0 = relief is faded only at rivers, coasts, the mesa foot and spots;
+  # land-to-land borders are then left to the terrain blend (blend.terrain in pack.yml).
+  # Measured on generated terrain (terrace-blending harness): the cell fade makes a V-shaped
+  # trough, as deep as the relief, along every land-land biome border.
+  reliefFadeAtCellBorders: 1
+
   # Cell spacing in blocks for rift regions (cells that may contain rifts).
   riftDistance: 250
 

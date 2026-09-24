@@ -33,7 +33,7 @@ biomeSpread:
   #     along land biome borders (38% of terraced-border transects >= 4 blocks deep).
   #   reliefFadeAtMesaFoot: same for the foot of mesa regions.
   reliefFadeAtCellBorders: 0
-  reliefFadeAtMesaFoot: 1
+  reliefFadeAtMesaFoot: 0
 
   # Cell spacing in blocks for rift regions (cells that may contain rifts).
   riftDistance: 250

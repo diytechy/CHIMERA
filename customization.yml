@@ -28,7 +28,7 @@ biomeSpread:
   # land-to-land borders are then left to the terrain blend (blend.terrain in pack.yml).
   # Measured on generated terrain (terrace-blending harness): the cell fade makes a V-shaped
   # trough, as deep as the relief, along every land-land biome border.
-  reliefFadeAtCellBorders: 1
+  reliefFadeAtCellBorders: 0
 
   # Cell spacing in blocks for rift regions (cells that may contain rifts).
   riftDistance: 250

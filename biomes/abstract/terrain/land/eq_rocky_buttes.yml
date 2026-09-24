@@ -52,7 +52,7 @@ terrain:
             terraceHeight, terraceVariation(x, z) * terraceHeightVariation, 0, 0.5
           )
         )
-      ) * biomeInfluence(x,z)
+      ) * biomeReliefInfluence(x,z)
     samplers:
       terraceVariation:
         dimensions: 2

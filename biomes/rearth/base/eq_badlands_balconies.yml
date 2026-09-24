@@ -25,7 +25,7 @@ terrain:
           -0.2, mountainBasicShape(x,z) * height + vallyNoise(x,z) * variationHeight * 4
           ),
         -25, vallyNoise(x,z) * variationHeight - 30
-      )) * biomeInfluence(x,z)
+      )) * biomeReliefInfluence(x,z)
     samplers:
       mountainBasicShape: &mountainShape
         dimensions: 2

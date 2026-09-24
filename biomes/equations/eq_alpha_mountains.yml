@@ -13,7 +13,7 @@ terrain:
       -y + base + elevationDetailedBlockHeight(x,z) +
       (noise(x, z)+1)/2 * 
       min(scale,maxHeight(x,z)-elevationDetailedBlockHeight(x,z)-base-blobStrength) *
-      biomeInfluence(x,z) + 
+      biomeReliefInfluence(x,z) + 
       (noise3(x, y*3, z)+1)/2 * blobStrength * biomeInfluence(x,z)
     variables: *id001
     samplers:

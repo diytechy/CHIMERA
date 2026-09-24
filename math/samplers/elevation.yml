@@ -573,6 +573,43 @@ samplers:
     expression: min(max(lerp(normDistIntoBiome(x,z), 0, 0, distAtFullInfluence / distAtFullNormDist, 1),0),1)
     functions: $math/functions/interpolation.yml:functions
   
+  normDistIntoBiomeRelief:
+    # normDistIntoBiome for the relief fade only (biomeReliefInfluence). Identical terms, except the
+    # landmass-cell and mesa-foot terms can be switched off (customization.yml biomeSpread.
+    # reliefFadeAtCellBorders / reliefFadeAtMesaFoot). Biome placement and biomeInfluence keep
+    # using normDistIntoBiome.
+    dimensions: 2
+    type: EXPRESSION
+    variables:
+      distAtFullNormDist: $customization.yml:biomeSpread.distAtFullNormDist
+      riverNominalBoundary: $customization.yml:river-nominal-boundary
+      mesaBlocksPerUnit: ${customization.yml:continental-mesa-region-allowed-distance} /2
+      coastBlocksPerUnit: ${customization.yml:continental-baseline-distance} / 25
+      riverBiomeActivationThreshold: ${customization.yml:river-biome-activation-threshold}
+      cellFade: $customization.yml:biomeSpread.reliefFadeAtCellBorders
+      mesaFade: $customization.yml:biomeSpread.reliefFadeAtMesaFoot
+    expression: |
+      min(
+        min(
+          min(
+            min(lerp(continentalRiverDist(x,z), riverBiomeActivationThreshold, 0, min(1,distAtFullNormDist / riverNominalBoundary), 1),
+            max(lerp(BiomeShapeLandmassDist2Center(x,z), -0.9, 1, 0, 0), 1 - cellFade)),
+          max(lerp(abs(mesaFootDist(x,z)), distAtFullNormDist / mesaBlocksPerUnit, 1, 0, 0), 1 - mesaFade)),
+        lerp(abs(dist2Coast(x,z)), 0, 0, distAtFullNormDist / coastBlocksPerUnit, 1)),
+      if(spotCenterNotNearRiver(x,z),lerp(spotDistance(x, z) - (spotRadius(x, z) + distAtFullNormDist),0,0,distAtFullNormDist,1),1))
+    functions: $math/functions/interpolation.yml:functions
+
+  biomeReliefInfluence:
+    # Fade for the 2D relief of land terrain templates: like biomeInfluence, but built on
+    # normDistIntoBiomeRelief. With both switches at 1 it equals biomeInfluence.
+    dimensions: 2
+    type: EXPRESSION
+    variables:
+      distAtFullInfluence: $customization.yml:biomeSpread.distAtFullInfluence
+      distAtFullNormDist: $customization.yml:biomeSpread.distAtFullNormDist
+    expression: min(max(lerp(normDistIntoBiomeRelief(x,z), 0, 0, distAtFullInfluence / distAtFullNormDist, 1),0),1)
+    functions: $math/functions/interpolation.yml:functions
+
   biomeInfluence3D:
     dimensions: 3
     type: EXPRESSION

@@ -31,7 +31,7 @@ terrain:
         ),
         duneStart, dunes(x*duneFrequency,z*duneFrequency) * duneFactor,
         duneEnd, 0
-      ) * biomeInfluence(x,z)
+      ) * biomeReliefInfluence(x,z)
     variables: *variables
     samplers:
       dunes: # Dune height map [0, 1]

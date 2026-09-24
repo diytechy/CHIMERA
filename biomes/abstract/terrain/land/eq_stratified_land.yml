@@ -18,7 +18,7 @@ terrain:
             heightmap(x, z) * min(scale, maxHeight(x,z) - elevationDetailedBlockHeight(x,z) - base)
           ,50, 0, 0, 0.1)
         ,30, 0, 0, 0.15)
-      ,15, 0, 0, 0.2) * biomeInfluence(x,z)
+      ,15, 0, 0, 0.2) * biomeReliefInfluence(x,z)
     variables: *variables
     samplers:
       heightmap:

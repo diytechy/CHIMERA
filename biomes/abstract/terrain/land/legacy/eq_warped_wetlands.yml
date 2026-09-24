@@ -11,7 +11,7 @@ terrain:
       height: 7
     expression: |
       -y + base + BiomeShapeSealevelElevation(x,z) 
-      + (noise(x,z)+1)/2 * height * biomeInfluence(x,z)
+      + (noise(x,z)+1)/2 * height * biomeReliefInfluence(x,z)
     samplers:
       noise:
         dimensions: 2

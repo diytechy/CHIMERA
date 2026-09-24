@@ -11,7 +11,7 @@ terrain:
     type: EXPRESSION
     dimensions: 3
     variables: *variables
-    expression: -y + base + elevationDetailedBlockHeight(x,z) + (simplex2(x, z)+1)/2 * height * biomeInfluence(x,z)
+    expression: -y + base + elevationDetailedBlockHeight(x,z) + (simplex2(x, z)+1)/2 * height * biomeReliefInfluence(x,z)
 
   sampler-2d:
     dimensions: 2

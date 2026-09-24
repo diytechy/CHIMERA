@@ -9,7 +9,7 @@ vars: &variables
 terrain:
   sampler:
     type: EXPRESSION
-    expression: -y + base + elevationDetailedBlockHeight(x,z) + simplex(x*20, z*20) * biomeInfluence(x,z)
+    expression: -y + base + elevationDetailedBlockHeight(x,z) + simplex(x*20, z*20) * biomeReliefInfluence(x,z)
     variables: *variables
 
   sampler-2d:

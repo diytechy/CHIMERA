@@ -15,7 +15,7 @@ terrain:
     expression: |
       -y + base + BiomeShapeFlattenedElevation(x,z)
       + (height * surfaceOffset(x,z) + 6
-      + clamp(plateous(x,z) * 90, -stepHeight, stepHeight)) * biomeInfluence(x,z)
+      + clamp(plateous(x,z) * 90, -stepHeight, stepHeight)) * biomeReliefInfluence(x,z)
     functions:
       clamp:
         arguments: [x, a, b]

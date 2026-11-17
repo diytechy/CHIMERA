@@ -88,6 +88,26 @@ def find_biome_surface_rules(node, biome, acc):
             find_biome_surface_rules(v, biome, acc)
 
 
+def resolve_material_rules(z, node, seen=()):
+    """Inline 26.x material-rule references.
+
+    Since 26.x the overworld's surface rule is no longer one tree inside
+    noise_settings: noise_settings names it (`material_rule: minecraft:overworld`)
+    and each rule may name another rule file under worldgen/material_rule/
+    (e.g. `then_run: minecraft:overworld/biome_surface/ice_caves`). Inlining
+    them gives the single tree the older layout had, so the biome search below
+    works on both layouts.
+    """
+    if isinstance(node, str) and node not in seen:
+        ref = read_json(z, f"{WG}/material_rule/{short(node)}.json")
+        return resolve_material_rules(z, ref, seen + (node,)) if ref is not None else node
+    if isinstance(node, dict):
+        return {k: resolve_material_rules(z, v, seen) for k, v in node.items()}
+    if isinstance(node, list):
+        return [resolve_material_rules(z, v, seen) for v in node]
+    return node
+
+
 def find_noise_refs(node, out):
     if isinstance(node, dict):
         for k, v in node.items():
@@ -124,7 +144,11 @@ def main():
     if not bj:
         sys.exit(f"Biome not found: {WG}/biome/{biome}.json")
     dump(f"biome/{biome}.json", bj)
-    spawn = {k: v for k, v in bj.get("spawners", {}).items() if v}
+    # 26.x moved a biome's mobs from "spawners" into an attribute.
+    spawners = bj.get("spawners") or (
+        bj.get("attributes", {}).get("minecraft:gameplay/natural_mob_spawns", {})
+        .get("argument", {}).get("spawns_by_category", {}))
+    spawn = {k: v for k, v in spawners.items() if v}
     summary.append(f"- biome/{biome}.json  (temp {bj.get('temperature')}, downfall {bj.get('downfall')})")
     summary.append(f"  colors/effects: { {**bj.get('effects', {}), **{k:v for k,v in bj.get('attributes',{}).items() if 'visual' in k}} }")
     summary.append(f"  spawners: { {k:[s['type'] for s in v] for k,v in spawn.items()} }")
@@ -145,7 +169,9 @@ def main():
             if cid in cfg_seen:
                 continue
             cfg_seen.add(cid)
-            cj = read_json(z, f"{WG}/configured_feature/{short(cid)}.json")
+            # 26.x renamed worldgen/configured_feature/ to worldgen/feature/.
+            cj = (read_json(z, f"{WG}/configured_feature/{short(cid)}.json")
+                  or read_json(z, f"{WG}/feature/{short(cid)}.json"))
             if not cj:
                 warn.append(f"missing configured_feature {cid}")
                 continue
@@ -159,7 +185,10 @@ def main():
     ow = read_json(z, f"{WG}/noise_settings/overworld.json")
     sr = []
     if ow:
-        find_biome_surface_rules(ow.get("surface_rule", {}), f"minecraft:{biome}", sr)
+        # Before 26.x: an inline "surface_rule" tree; since: "material_rule"
+        # naming split rule files, inlined here.
+        rules = resolve_material_rules(z, ow.get("surface_rule") or ow.get("material_rule") or {})
+        find_biome_surface_rules(rules, f"minecraft:{biome}", sr)
     dump("surface_rules_for_biome.json", sr)
     nrefs = set(noise_from_cfg)
     for blk in sr:

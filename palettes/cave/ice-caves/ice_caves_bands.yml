@@ -1,0 +1,36 @@
+id: ICE_CAVES_BANDS
+type: PALETTE
+
+# The ICE_CAVES biome's walls. Vanilla ice caves (Java 26.4 / Bedrock 26.70)
+# line them with packed ice and calcite via a surface rule (ice_cave_gradient
+# noise: packed ice in two bands, calcite in three thin ones, stone outside
+# them). Approximated as the pack does for sulfur caves: ~packed ice 70% /
+# calcite 20% / stone 10%, in domain-warped cellular blobs. Snow lies on the
+# floor as layers (ICE_CAVE_SNOW); blue ice stays in the ice stalactites and
+# stalagmites.
+#
+# A palette of its own, not a change to ICE_CAVES: the ICE_CAPS surface biome
+# uses the ICE_CAVES palette for its snow and blue ice ground.
+layers:
+  - materials:
+      - minecraft:stone: 2
+      - minecraft:calcite: 4
+      - minecraft:packed_ice: 14
+    layers: 2
+  - materials:
+      - minecraft:stone: 2
+      - minecraft:calcite: 4
+      - minecraft:packed_ice: 14
+    layers: 1
+
+sampler:
+  dimensions: 2
+  type: DOMAIN_WARP
+  amplitude: 4
+  warp:
+    type: OPEN_SIMPLEX_2
+    frequency: 0.1
+  sampler:
+    type: CELLULAR
+    return: CellValue
+    frequency: 0.08

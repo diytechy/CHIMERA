@@ -16,8 +16,8 @@ particles:
   probability: 0.0005
 
 palette:
-  - ICE_CAVES: $meta.yml:top-y
-  - ICE_CAVES_DEEPSLATE: $meta.yml:deepslate-top
+  - ICE_CAVES_BANDS: $meta.yml:top-y
+  - ICE_CAVES_BANDS_DEEPSLATE: $meta.yml:deepslate-top
   - << meta.yml:palette-bedrock
 
 features:

@@ -4,6 +4,11 @@ extends:
   - CAVE
 color: $biomes/colors.yml:ICE_CAVES
 
+# Vanilla has had its own minecraft:ice_caves since Java 26.4 / Bedrock 26.70
+# (strays and frostbites spawn there; structures follow its has_structure tags).
+# Switch to it only once the generator's tables carry a Bedrock id for it and
+# the generator reads a jar whose biome tags list it; until then the closest
+# released biome stands in.
 vanilla: minecraft:dripstone_caves
 
 particles:

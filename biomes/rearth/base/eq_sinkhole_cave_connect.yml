@@ -29,8 +29,8 @@ abstract: true
 # INFERNO_ISLES extrusion takes over, so no bottom fade is needed.
 #
 # carver(x,y,z) is the standard CARVING_LAND sampler, included explicitly
-# so this abstract biome's carving replaces (rather than silently discards)
-# the CARVING_LAND carver inherited through SINKHOLE_BASE.
+# so this abstract biome supplies its cave connection explicitly; the shared
+# sinkhole base itself has no carving sampler.
 
 carving:
   sampler:

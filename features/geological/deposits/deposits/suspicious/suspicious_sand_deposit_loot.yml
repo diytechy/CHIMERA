@@ -1,0 +1,26 @@
+id: SUSPICIOUS_SAND_DEPOSIT_LOOT
+type: FEATURE
+
+anchors:
+  - &structure suspicious_sand_deposit_loot
+  - &densityThreshold 1/256 * ${features/geological/deposits/distribution.yml:suspicious-sand.averageCountPerChunk}
+  - &salt $features/geological/deposits/distribution.yml:suspicious-sand.salt
+  - &range $features/geological/deposits/distribution.yml:suspicious-sand.range
+
+distributor:
+  type: SAMPLER
+  sampler:
+    type: POSITIVE_WHITE_NOISE
+    salt: *salt
+  threshold: *densityThreshold
+
+locator:
+  type: RANDOM
+  amount: 1
+  height: *range
+  salt: *salt
+
+structures:
+  distribution:
+    type: CONSTANT
+  structures: *structure

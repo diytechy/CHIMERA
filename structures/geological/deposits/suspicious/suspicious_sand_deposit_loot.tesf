@@ -1,0 +1,14 @@
+// The matching deposit feature shares this feature's locator. Its size-32 ORE blob can reach beyond
+// the chunk that owns the locator, so scan the whole footprint in that owner's write set.
+for (num dx = -7; dx <= 7; dx = dx + 1) {
+    for (num dy = -5; dy <= 3; dy = dy + 1) {
+        for (num dz = -7; dz <= 7; dz = dz + 1) {
+            if (getBlock(dx, dy, dz) == "minecraft:suspicious_sand") {
+                num random = randomInt(3);
+                if (random == 0) block(dx, dy, dz, "minecraft:suspicious_sand{LootTable:'archaeology/desert_pyramid'}");
+                else if (random == 1) block(dx, dy, dz, "minecraft:suspicious_sand{LootTable:'archaeology/desert_well'}");
+                else block(dx, dy, dz, "minecraft:suspicious_sand{LootTable:'archaeology/ocean_ruin_warm'}");
+            }
+        }
+    }
+}

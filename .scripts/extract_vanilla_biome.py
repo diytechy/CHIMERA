@@ -102,7 +102,8 @@ def resolve_material_rules(z, node, seen=()):
         ref = read_json(z, f"{WG}/material_rule/{short(node)}.json")
         return resolve_material_rules(z, ref, seen + (node,)) if ref is not None else node
     if isinstance(node, dict):
-        return {k: resolve_material_rules(z, v, seen) for k, v in node.items()}
+        # a gradient's random_name can read like a rule's name (bedrock_floor), but isn't one
+        return {k: v if k == "random_name" else resolve_material_rules(z, v, seen) for k, v in node.items()}
     if isinstance(node, list):
         return [resolve_material_rules(z, v, seen) for v in node]
     return node

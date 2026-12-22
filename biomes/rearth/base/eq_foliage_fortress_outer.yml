@@ -16,7 +16,7 @@ terrain:
     expression: |
       -y + base + elevationDetailedBlockHeight(x,z)
       + (height * surfaceOffset(x,z)
-      + clamp(plateous(x,z) * 90, -stepHeight, stepHeight)) * biomeInfluence(x,z)
+      + clamp(plateous(x,z) * 90, -stepHeight, stepHeight)) * biomeReliefInfluence(x,z)
     samplers:
       plateous:
         dimensions: 2

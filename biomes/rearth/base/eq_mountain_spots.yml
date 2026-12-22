@@ -17,7 +17,7 @@ terrain:
       + (height *
       if (clearingStrength(x,0,z) > clearingOffset,
         lerp(clearingDepth(x,0,z), -0.8, flatClearings(x, 0, z), -0.45, surfaceOffset(x,z)),
-        surfaceOffset(x,z))) * biomeInfluence(x,z)
+        surfaceOffset(x,z))) * biomeReliefInfluence(x,z)
     samplers:
       surfaceOffset: &baseFBM
         dimensions: 2

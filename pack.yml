@@ -19,7 +19,9 @@ blend:
   terrain:
     elevation: 0
     defaults:
-      distance: 3
+      # 5 x 4 = +-20 blocks. Measured with the terrace-border harness: with the relief fade off at
+      # cell borders, 5 halves border slivers vs 3 at no measurable generation cost.
+      distance: 5
       step: 4
     no-blend-tags:
     #  - subsurface

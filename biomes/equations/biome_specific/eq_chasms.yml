@@ -25,7 +25,7 @@ terrain:
             * erosionStrength
         )
       )
-      + ((simplex2(x/2, z/2)+1)/2 * 10 + maskSmooth(70, -0.15, -0.35, cracks(x, z))) * biomeInfluence(x,z)
+      + ((simplex2(x/2, z/2)+1)/2 * 10 + maskSmooth(70, -0.15, -0.35, cracks(x, z))) * biomeReliefInfluence(x,z)
     samplers:
 
       erosion:

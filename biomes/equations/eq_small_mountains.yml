@@ -12,7 +12,7 @@ terrain:
     dimensions: 3
     type: EXPRESSION
     variables: *variables
-    expression: -y + base + elevationDetailedBlockHeight(x,z) + (noise(x, z)+1)/2 * height * biomeInfluence(x,z)
+    expression: -y + base + elevationDetailedBlockHeight(x,z) + (noise(x, z)+1)/2 * height * biomeReliefInfluence(x,z)
     samplers:
       noise:
         dimensions: 2

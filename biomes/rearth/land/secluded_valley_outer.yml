@@ -14,7 +14,7 @@ terrain:
     variables:
       base: $customization.yml:terrain-base-y-level
       height: $biomes/rearth/base/eq_secluded_valley.yml:vars.height
-    expression: -y + base + elevationDetailedBlockHeight(x,z) + surfaceVariation(x,z) * height *biomeInfluence(x,z)
+    expression: -y + base + elevationDetailedBlockHeight(x,z) + surfaceVariation(x,z) * height *biomeReliefInfluence(x,z)
     samplers:
       surfaceVariation: $biomes/rearth/base/eq_secluded_valley.yml:terrain.sampler.samplers.surfaceVariation
 

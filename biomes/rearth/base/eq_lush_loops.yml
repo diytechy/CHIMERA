@@ -17,7 +17,7 @@ terrain:
     expression: |
       // positive / higher = solid
         -y + base + elevationDetailedBlockHeight(x,z) +
-        max(surfaceBase(x,z) * 20 * biomeInfluence(x,z), -3) +
+        max(surfaceBase(x,z) * 20 * biomeReliefInfluence(x,z), -3) +
         max(arches(rotate(x, z, angle), y - 21, rotate(z, x, angle)) * 10, -3)
     functions:
       rotate:

@@ -23,7 +23,7 @@ terrain:
       + (
         (simplex(x, z)+1)/6
         + lerp(cracks(x*crackFrequency, z*crackFrequency),crackLowerThreshold,0,crackUpperThreshold,1) * crackHeight
-      ) * biomeInfluence(x,z)
+      ) * biomeReliefInfluence(x,z)
     samplers:
       cracks:
         dimensions: 2

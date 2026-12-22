@@ -25,7 +25,7 @@ terrain:
       -y + base + BiomeShapeFlattenedElevation(x,z)
       + ((height / 2)
       + terrace(surfaceBaseMountains(x,z) * terraceThinness, terraceStrength) / (terraceHeight * (terraceSizeVariation(x,z) * 0.5 + 1))
-        * height + surfaceOffset(x,z) * variationHeight) * biomeInfluence(x,z)
+        * height + surfaceOffset(x,z) * variationHeight) * biomeReliefInfluence(x,z)
     functions:
       terrace:
         arguments: [x, terraceStrength]

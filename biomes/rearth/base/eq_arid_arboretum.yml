@@ -26,7 +26,7 @@ terrain:
     #expression: |
     #  -y + base + BiomeShapeLandmassElevation(x,z) + noiseBase(x,z) * height * biomeInfluence(x,z)
     expression: |
-      max(clamp((-y + base + BiomeShapeFlattenedElevation(x,z) + noiseBase(x,z) * height * biomeInfluence(x,z)),-1.49+clampNoise(x,y,z),1.5+clampNoise(x,y,z)),
+      max(clamp((-y + base + BiomeShapeFlattenedElevation(x,z) + noiseBase(x,z) * height * biomeReliefInfluence(x,z)),-1.49+clampNoise(x,y,z),1.5+clampNoise(x,y,z)),
       max(min(pillars(x + noiseBase(y * 0.5, x / 4 + z / 5) * 5, y, z + noiseBase(y * 0.8 + 500, x / 6 + z / 2) * 5) * 24,2.75+clampNoise(x,y,z)) +
         min((biomeInfluence(x,z)-1.001) * 2,0), -3.5))
     functions:

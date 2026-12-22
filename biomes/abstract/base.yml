@@ -8,6 +8,11 @@ extends:
 
 slant-depth: 15
 
+terrain:
+  blend:
+    distance: $customization.yml:terrain-blend-distance
+    step: 4
+
 ocean:
   palette: BLOCK:minecraft:water
   level: $meta.yml:ocean-level

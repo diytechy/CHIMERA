@@ -24,8 +24,9 @@ biomeSpread:
   distAtFullNormDist: 50
 
   # Relief fade (biomeReliefInfluence, used by the 2D relief terms of land terrain templates).
+  # The BiomeShapeSealevelElevation blend uses it too.
   # biomeInfluence (3D features such as pillars, overhangs and spikes, feature masks, the
-  # BiomeShapeFlattened*/Sealevel elevation blends and ocean templates) is unchanged and still fades
+  # BiomeShapeFlattened* elevation blends and ocean templates) is unchanged and still fades
   # at every normDistIntoBiome edge. The relief fade can skip two of those edges:
   #   reliefFadeAtCellBorders: 1 = relief also fades to zero at landmass-cell borders (where land
   #     biomes meet); 0 = land-to-land borders are left to the terrain blend (pack.yml blend.terrain).
@@ -86,6 +87,14 @@ terrain-base-y-level: 65
 
 legacy-terrain-base-y-level: 80
 # Special level for legacy terrain, which uses different samplers to drive terrain changes.
+
+terrain-blend-distance: 8
+# How far the ground of two biomes is blended where they meet, in steps of 4 blocks to each side: 8 = 32 blocks.
+# The land and ocean biomes take it through terrain.blend in biomes/abstract/base.yml, BASE_HYDRAXIA.yml, secluded_valley.yml
+# and pillow_plains_inner.yml. It stands per biome because the Rust generator (Bedrock worlds) ignores
+# blend.terrain.defaults in pack.yml, and without a value blends 12 blocks (WI-558).
+# Rivers, caves, sinkholes, ARID_ARBORETUM, MARINE_MONOLITHS, LAVA_FIELDS and TEMPERATE_SEA_ARCHES keep their own.
+# Leave the step at 4: at 8 the slopes come out ribbed.
 
 terrain-base-biome-shift: 0.9
 # Used to shift river elevation down to stay compatible with biome elevation shifting.

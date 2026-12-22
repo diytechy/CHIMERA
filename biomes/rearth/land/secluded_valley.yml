@@ -7,6 +7,11 @@ extends:
 - ORES_DEFAULT
 # - CARVING_LAND
 - EQ_SECLUDED_VALLEY
+terrain:
+  blend:
+    distance: $customization.yml:terrain-blend-distance
+    step: 4
+
 colors:
   foliage: 16758725
   grass: 11983713

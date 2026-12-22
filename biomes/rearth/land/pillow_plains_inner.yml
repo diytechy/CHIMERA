@@ -6,6 +6,11 @@ extends:
 - DEPOSITS_DEFAULT
 - ORES_DEFAULT
 - EQ_PILLOW_PLAINS_INNER
+terrain:
+  blend:
+    distance: $customization.yml:terrain-blend-distance
+    step: 4
+
 colors:
   grass: 7399021
   water: 6141935

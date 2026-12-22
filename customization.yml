@@ -87,6 +87,14 @@ terrain-base-y-level: 65
 legacy-terrain-base-y-level: 80
 # Special level for legacy terrain, which uses different samplers to drive terrain changes.
 
+terrain-blend-distance: 5
+# How far the ground of two biomes is blended where they meet, in steps of 4 blocks to each side: 5 = 20 blocks.
+# The land and ocean biomes take it through terrain.blend in biomes/abstract/base.yml, BASE_HYDRAXIA.yml, secluded_valley.yml
+# and pillow_plains_inner.yml. It stands per biome because the Rust generator (Bedrock worlds) ignores
+# blend.terrain.defaults in pack.yml, and without a value blends 12 blocks (WI-558).
+# Rivers, caves, sinkholes, ARID_ARBORETUM, MARINE_MONOLITHS, LAVA_FIELDS and TEMPERATE_SEA_ARCHES keep their own.
+# Leave the step at 4: at 8 the slopes come out ribbed.
+
 terrain-base-biome-shift: 0.9
 # Used to shift river elevation down to stay compatible with biome elevation shifting.
 

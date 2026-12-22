@@ -43,3 +43,9 @@ features:
   landforms:
     - GRANITE_BOULDERS
     - SMALL_GRANITE_BOULDER_PATCHES
+
+# Its own blend. BASE stands before the terrain equation in `extends` and would win over the value there.
+terrain:
+  blend:
+    distance: 3
+    step: 4

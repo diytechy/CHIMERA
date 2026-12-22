@@ -31,3 +31,9 @@ features:
     - LILY_OF_THE_VALLEY_PATCH
   trees:
     # - SPARSE_TEMPERATE_TREE_PATCHES
+
+# Its own blend. BASE stands before the terrain equation in `extends` and would win over the value there.
+terrain:
+  blend:
+    distance: 3
+    step: 3

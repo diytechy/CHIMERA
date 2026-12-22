@@ -24,8 +24,9 @@ biomeSpread:
   distAtFullNormDist: 50
 
   # Relief fade (biomeReliefInfluence, used by the 2D relief terms of land terrain templates).
+  # The BiomeShapeSealevelElevation blend uses it too.
   # biomeInfluence (3D features such as pillars, overhangs and spikes, feature masks, the
-  # BiomeShapeFlattened*/Sealevel elevation blends and ocean templates) is unchanged and still fades
+  # BiomeShapeFlattened* elevation blends and ocean templates) is unchanged and still fades
   # at every normDistIntoBiome edge. The relief fade can skip two of those edges:
   #   reliefFadeAtCellBorders: 1 = relief also fades to zero at landmass-cell borders (where land
   #     biomes meet); 0 = land-to-land borders are left to the terrain blend (pack.yml blend.terrain).

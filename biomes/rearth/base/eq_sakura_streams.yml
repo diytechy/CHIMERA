@@ -37,13 +37,14 @@ terrain:
               bank(poolStep * sakuraStreamBeachPool(x, z), max(0, sakuraStreamBeach(x, z))),
               max(
                 bank(poolStep * sakuraStreamCliffPool(x, z), sakuraStreamCliff(x, z)),
-                bank(poolStep * sakuraStreamReachGround(x, z), sakuraStreamNextSystem(x, z)))))
+                if(sakuraStreamNextSystem(x, z) > 24, 0,
+                  bank(poolStep * sakuraStreamReachGround(x, z), sakuraStreamNextSystem(x, z))))))
         functions:
           "<<":
           - math/functions/interpolation.yml:functions
           bank: # The ground that holds a pool, `way` blocks from its water
             arguments: [pool, way]
-            expression: pool + 1.5 + min(1, way * 0.3) - 0.5 * max(0, way - 8)
+            expression: pool + 1.5 + min(1, way * 0.3) - max(0, way - 8)
         samplers:
           surfaceVariation:
             dimensions: 2

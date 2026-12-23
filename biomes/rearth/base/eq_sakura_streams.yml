@@ -10,6 +10,8 @@ vars: &variables
   cut: 80     # how steeply the banks go down
   depth: 7    # how far the bed lies below the ground, in blocks
   islet: 26   # how steeply the small islands rise from the bed
+  pi: 3.1415926536
+  arm: 1.2566370614 # a fifth of a turn: the angle from one arm to the next
 
 terrain:
   sampler:
@@ -40,54 +42,60 @@ terrain:
             dimensions: 2
             type: EXPRESSION
             variables: *variables
+            # The angle from the start of an arm, times how narrow the arms are there, is small in the water.
             expression: |
-              min(0, max(riverMask(x, z) * cut, -depth)
+              min(0,
+                max(-depth, cut * (
+                  (|first(x, z) * 3| + wind(fromMiddle(x, z) * 300, 0) * 0.27 - angle(x, z) + 5 * arm) % arm
+                    * lerp(fromMiddle(x, z), -0.98, -0.4, -0.2, 3.5)
+                  - 0.3 + wind(fromMiddle(x, z) * 400, x / 300 + z / 200) * 0.02))
                 + max(0, islets(x, z) - 0.2) * islet * (fromMiddle(x, z) < -0.8))
             samplers:
-              fromMiddle: &fromMiddle # -1 in the middle of the system, 1 far outside
+              fromMiddle: # -1 in the middle of the system, 1 far outside
                 dimensions: 2
                 type: LINEAR
                 min: -1
                 max: 0.2
-                sampler:
+                sampler: &cell
                   dimensions: 2
                   type: CELLULAR
                   frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
                   jitter: ${customization.yml:biomeSpread.cellJitter}
                   distance: Euclidean
+              first:
+                <<: *cell
+                return: CellValue
+              wind:
+                dimensions: 2
+                type: OPEN_SIMPLEX_2S
+                frequency: 0.014
               islets:
                 dimensions: 2
                 type: OPEN_SIMPLEX_2S
                 frequency: 0.035
                 salt: 7741
-              riverMask:
+              # The angle around the middle. Seismic's Angle runs backwards in three of the eight octants (agents.md, Open
+              # Water in Wetland Biomes), which would cut arms in two; this turns them round again.
+              angle:
                 dimensions: 2
                 type: EXPRESSION
+                variables: *variables
                 expression: |
-                  clamp(abs(abs(riverBaseAngle(x,z) * 3) +    // basic line from center
-                    riverAngleVariation(fromMiddle(x,z) * 300, 0) * 0.27   // vary angle slightly going outwards
-                    - rivers(x,z)) % (6.28 / 5) * lerp(fromMiddle(x,z), -0.98, -0.4, -0.2, 3.5) // ensure river has proper width
-                    - 0.3 + riverAngleVariation(fromMiddle(x,z) * 400, x / 300 + z / 200) * 0.02, -0.13, 0)   // vary the river width going outwards, then clamp it to a min and max height
+                  if(raw(x, z) > pi, 2 * pi - raw(x, z),
+                    if((raw(x, z) > 0) && (x < middleX(x, z)), pi - raw(x, z),
+                      if((raw(x, z) < -pi / 2) && (x > middleX(x, z)), -pi - raw(x, z), raw(x, z))))
                 samplers:
-                  fromMiddle: *fromMiddle
-                  rivers:
-                    dimensions: 2
-                    type: CELLULAR
-                    frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
-                    jitter: ${customization.yml:biomeSpread.cellJitter}
-                    distance: Euclidean
+                  raw:
+                    <<: *cell
                     return: Angle
-                  riverAngleVariation:
-                    dimensions: 2
-                    type: OPEN_SIMPLEX_2S
-                    frequency: 0.014
-                  riverBaseAngle:
-                    dimensions: 2
-                    type: CELLULAR
-                    frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
-                    jitter: ${customization.yml:biomeSpread.cellJitter}
-                    distance: Euclidean
-                    return: CellValue
+                  middleX:
+                    <<: *cell
+                    return: NoiseLookup
+                    salt-lookup: false
+                    lookup:
+                      dimensions: 2
+                      type: EXPRESSION
+                      expression: x
   sampler-2d:
     dimensions: 2
     type: CONSTANT

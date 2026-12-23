@@ -1,4 +1,3 @@
-setWaterlog(true);
 str blockID = getBlock(0, 0, 0);
 num facing = randomInt(4);
 str dripleaf = "minecraft:small_dripleaf[";

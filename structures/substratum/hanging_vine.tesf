@@ -1,5 +1,3 @@
-setWaterlog(false);
-
 bool north = getBlock(0,0,-1)  != "minecraft:air";
 
 bool south = getBlock(0,0,1) != "minecraft:air";

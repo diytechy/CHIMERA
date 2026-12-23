@@ -1,4 +1,3 @@
-setWaterlog(true);
 // Use random number to pick which coral to use
 num coralRand = randomInt(5);
 
@@ -26,27 +25,27 @@ getBlock(1,0,0) == "minecraft:deepslate" ||
 getBlock(1,0,0) == "minecraft:gravel" ||
 getBlock(1,0,0) == "minecraft:andesite" ||
 getBlock(1,0,0) == "minecraft:sand" ||
-getBlock(1,0,0) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=west]", true);
+getBlock(1,0,0) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=west,waterlogged=true]", true);
 
 if (getBlock(-1,0,0) == "minecraft:stone" ||
 getBlock(-1,0,0) == "minecraft:deepslate" ||
 getBlock(-1,0,0) == "minecraft:gravel" ||
 getBlock(-1,0,0) == "minecraft:andesite" ||
 getBlock(-1,0,0) == "minecraft:sand" ||
-getBlock(-1,0,0) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=east]", true);
+getBlock(-1,0,0) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=east,waterlogged=true]", true);
 
 if (getBlock(0,0,1) == "minecraft:stone" ||
 getBlock(0,0,1) == "minecraft:deepslate" ||
 getBlock(0,0,1) == "minecraft:gravel" ||
 getBlock(0,0,1) == "minecraft:andesite" ||
 getBlock(0,0,1) == "minecraft:sand" ||
-getBlock(0,0,1) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=north]", true);
+getBlock(0,0,1) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=north,waterlogged=true]", true);
 
 if (getBlock(0,0,-1) == "minecraft:stone" ||
 getBlock(0,0,-1) == "minecraft:deepslate" ||
 getBlock(0,0,-1) == "minecraft:gravel" ||
 getBlock(0,0,-1) == "minecraft:andesite" ||
 getBlock(0,0,-1) == "minecraft:sand" ||
-getBlock(0,0,-1) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=south]", true);
+getBlock(0,0,-1) == "minecraft:smooth_sandstone") block(0,0,0, setBlock+"[facing=south,waterlogged=true]", true);
 
 

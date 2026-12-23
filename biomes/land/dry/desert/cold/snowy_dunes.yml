@@ -16,7 +16,7 @@ tags:
   - POLAR_COAST_FLAT
 
 palette:
-  - SNOW: $meta.yml:top-y
+  - SNOW_ON_SAND: $meta.yml:top-y
   - << meta.yml:palette-underwater
   - << meta.yml:palette-bottom
 

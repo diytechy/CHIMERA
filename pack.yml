@@ -21,7 +21,7 @@ blend:
     defaults:
       # 5 x 4 = +-20 blocks. Measured with the terrace-border harness: with the relief fade off at
       # cell borders, 5 halves border slivers vs 3 at no measurable generation cost.
-      # Read by the Java generator only, for biomes without their own terrain.blend. Most land and ocean biomes take
+      # For biomes without their own terrain.blend. Most land and ocean biomes take
       # theirs from terrain-blend-distance in customization.yml.
       distance: 5
       step: 4

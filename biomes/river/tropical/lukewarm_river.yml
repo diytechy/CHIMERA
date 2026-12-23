@@ -36,4 +36,5 @@ features:
   - COVE_GLOW_LICHEN
   processors:
   - RIVER_SOULSAND
+  sculk:
   - RIVER_STEP_TRANSITION

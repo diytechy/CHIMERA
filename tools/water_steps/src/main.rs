@@ -64,9 +64,6 @@ impl Land {
     fn block(&self, x: usize, y: usize, z: usize) -> u16 {
         self.chunks[(x >> 4) * self.nz + (z >> 4)].blocks[((x & 15) * 16 + (z & 15)) * HEIGHT + y]
     }
-    fn biome(&self, x: usize, y: usize, z: usize) -> u32 {
-        self.chunks[(x >> 4) * self.nz + (z >> 4)].biomes[((x & 15) / 4 * 4 + (z & 15) / 4) * (HEIGHT / 4) + y / 4]
-    }
 }
 
 /// True if the water in this cell changes, or runs into a neighbour, once something wakes it: Java's rule for flowing water.
@@ -93,7 +90,8 @@ fn moves(land: &Land, kinds: &[Kind], x: usize, y: usize, z: usize) -> bool {
     sideways && next < 8 && sides.iter().any(|k| k.washed)
 }
 
-fn records(land: &Land, kinds: &[Kind]) -> Vec<u8> {
+/// `biome` answers with the biome that made the ground at a block. The chunk's own list knows only every fourth column.
+fn records(land: &Land, kinds: &[Kind], mut biome: impl FnMut(usize, usize, usize) -> u16) -> Vec<u8> {
     let (w, d) = (land.nx * 16, land.nz * 16);
     let mut out = Vec::with_capacity(w * d * RECORD);
     for x in 0..w {
@@ -116,7 +114,7 @@ fn records(land: &Land, kinds: &[Kind]) -> Vec<u8> {
             for v in [water_top, water_bottom, ground as i16 + MIN_Y as i16] {
                 out.extend_from_slice(&v.to_le_bytes());
             }
-            for v in [land.biome(x, first, z) as u16, land.block(x, ground, z), land.block(x, top, z)] {
+            for v in [biome(x, first, z), land.block(x, ground, z), land.block(x, top, z)] {
                 out.extend_from_slice(&v.to_le_bytes());
             }
             out.extend_from_slice(&(top as i16 + MIN_Y as i16).to_le_bytes());
@@ -185,7 +183,10 @@ fn main() {
                             if stage == "terrain" { plain.generate(cx, cz) } else { maker.decorate(cx, cz).chunk }
                         }).collect();
                         let kinds: Vec<Kind> = (0..shared.blocks.len()).map(|b| kind_of(&shared.blocks.info(b as u16).name)).collect();
-                        *made[i].lock().unwrap() = records(&Land { nx, nz, chunks }, &kinds);
+                        let (x0, z0) = (p[0] * 16, p[1] * 16);
+                        plain.clear_columns_for_scan();
+                        let biome = |x: usize, y: usize, z: usize| w.biome_ids[plain.biome_id(x0 + x as i32, y as i32 + MIN_Y, z0 + z as i32)] as u16;
+                        *made[i].lock().unwrap() = records(&Land { nx, nz, chunks }, &kinds, biome);
                     }
                 }).unwrap();
             }

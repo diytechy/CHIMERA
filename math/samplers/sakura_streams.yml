@@ -153,7 +153,8 @@ samplers:
         + 12 * if(y > 5, y - 10, y))
 
   # Angle to turn a place around the middle of its system so that it lands in the middle of its arm there. Seismic's
-  # Angle runs backwards where x is below and z above the middle: its atan2 mirrors that quarter.
+  # Angle runs backwards in three of the eight octants: west and south of the middle, and east and north of it where the
+  # place lies further north than east. Its atan2 mirrors them.
   sakuraStreamAcross:
     dimensions: 3
     type: EXPRESSION
@@ -163,7 +164,8 @@ samplers:
         sakuraStreamTurn(x, z) - if(y > 5, arm, 0)
           - min(0.2, 0.0425 / max(0.01, lerp(sakuraStreamStretch(x, y, z) / cell - 1, -0.98, -0.4, -0.2, 3.5)))
           + (wind((sakuraStreamStretch(x, y, z) / cell - 1) * 300, 0) - wind((sakuraStreamRadius(x, z) / cell - 1) * 300, 0)) * 0.27)
-      * if((sakuraStreamX(x, z) < 0) && (sakuraStreamZ(x, z) > 0), -1, 1)
+      * if(((sakuraStreamX(x, z) < 0) && (sakuraStreamZ(x, z) > 0))
+          || ((sakuraStreamX(x, z) > 0) && (sakuraStreamX(x, z) + sakuraStreamZ(x, z) < 0)), -1, 1)
     functions: $math/functions/interpolation.yml:functions
     samplers:
       wind: *wind
@@ -327,11 +329,12 @@ samplers:
     type: EXPRESSION
     variables: *variables
     # The four neighbours are only asked where a pool can end: in the lake, between two stretches, beside the next system and
-    # at the edge of the quarter that Seismic's Angle mirrors.
+    # at the edges of the octants that Seismic's Angle mirrors.
     expression: |
       if(sakuraStreamBeach(x, z) > 0, none,
         if((sakuraStreamRadius(x, z) > 38) && (|(sakuraStreamRadius(x, z) / 12) % 1 - 0.5| < 0.38)
-            && (min(|sakuraStreamX(x, z)|, |sakuraStreamZ(x, z)|) > 2) && (sakuraStreamNextSystem(x, z) > 2),
+            && (min(min(|sakuraStreamX(x, z)|, |sakuraStreamZ(x, z)|), |sakuraStreamX(x, z) + sakuraStreamZ(x, z)|) > 2)
+            && (sakuraStreamNextSystem(x, z) > 2),
           sakuraStreamWater(x, z),
           max(max(sakuraStreamWater(x - 1, z), sakuraStreamWater(x + 1, z)),
             max(sakuraStreamWater(x, z - 1), sakuraStreamWater(x, z + 1)))))

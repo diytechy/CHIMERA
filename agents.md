@@ -735,8 +735,9 @@ that until HomeHub WI-574. Its water now lies level, and this is the way to do i
 **The check:** [`tools/water_steps`](tools/water_steps/README.md) makes land and lists every biome whose open water lies in
 steps. Run it for the biome after a change to its water or ground.
 
-**Two traps met on the way.** CELLULAR's `return: Angle` is mirrored where x lies below and z above the middle of the cell
-(Seismic's `atan2`), so arms drawn with it are cut along that diagonal. And when dividing
+**Two traps met on the way.** CELLULAR's `return: Angle` runs backwards in three of the eight octants (Seismic's
+`atan2`): where x lies below and z above the middle of the cell, and where x lies above it, z below and z is further away.
+Arms drawn with it are cut along the diagonal between the two. And when dividing
 by a square root, write `sqrt(b)`, not `b^0.5`: Java Terra works out `a / b^0.5` with a quick approximation that is off by
 up to 0.2 %, and the Rust generator does not.
 

@@ -18,4 +18,5 @@ features:
     - COVE_FROZEN_LIGHT
   processors:
   - RIVER_SOULSAND
+  sculk:
   - RIVER_STEP_TRANSITION

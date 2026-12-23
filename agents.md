@@ -737,12 +737,14 @@ steps. Run it for the biome after a change to its water or ground.
 
 **Two traps met on the way.** CELLULAR's `return: Angle` runs backwards in three of the eight octants (Seismic's
 `atan2`): where x lies below and z above the middle of the cell, and where x lies above it, z below and z is further away.
-Arms drawn with it are cut along the diagonal between the two. And when dividing
-by a square root, write `sqrt(b)`, not `b^0.5`: Java Terra works out `a / b^0.5` with a quick approximation that is off by
-up to 0.2 %, and the Rust generator does not.
+Arms drawn with it are cut along the diagonal between the two. And don't divide
+by a bare square root. Asked on 2026-12-22 (a = 3.7, b = 11.3), Java Terra's own expression library gave `a / sqrt(b)`,
+`a / b^0.5` and `a * b^(-0.5)` all 0.14 % too small: it takes a quick approximation of the inverse root. The Rust generator
+refuses to load a pack with any of the three. Put something around the root, as in `a / max(0.001, sqrt(b))`: both work
+that out exactly, and it never divides by 0.
 
 **Speed.** A pack sampler in Java Terra remembers only the last place it was sampled at. Where many columns sample the same few
-places, wrap it in `type: CACHE` (without `exp`, a key the Rust generator does not know); in this biome that and asking
+places, wrap it in `type: CACHE` (without `exp`: the Rust generator doesn't have it and refuses the pack); in this biome that and asking
 fewer places brought the cost of the terrain from 1.5 times that of the old streams to about 1.1 times.
 
 ---

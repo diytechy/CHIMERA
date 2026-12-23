@@ -24,23 +24,44 @@ streamCell: &streamCell
   jitter: ${customization.yml:biomeSpread.cellJitter}
   distance: Euclidean
 
-# 0 where every place `reach` blocks away belongs to the same landmass cell, so to the same biome, and no river, coast or
-# spot is nearer than that; more than 0 elsewhere.
+# 0 where the biome reaches at least `reach` blocks further on every side; more than 0 elsewhere. A river and a spot tell
+# how near they are. The sea and the next landmass cell do not, so eight places around are asked whose land they are. Two
+# rings turned against each other leave no gap that a corner of the next biome fits into.
 borderWithin: &borderWithin
   dimensions: 2
   type: EXPRESSION
   expression: |
     if(normDistIntoBiomeRelief(x, z) * 50 < min(reach, 49.9), 1,
-      |BiomeShapeLandmassValue(x + reach, z) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x - reach, z) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x, z + reach) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x, z - reach) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x + reach * 0.7, z + reach * 0.7) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x + reach * 0.7, z - reach * 0.7) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x - reach * 0.7, z + reach * 0.7) - BiomeShapeLandmassValue(x, z)|
-      + |BiomeShapeLandmassValue(x - reach * 0.7, z - reach * 0.7) - BiomeShapeLandmassValue(x, z)|)
+      |sakuraStreamLand(x + reach, z) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x + reach * 0.71, z + reach * 0.71) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x, z + reach) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach * 0.71, z + reach * 0.71) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach, z) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach * 0.71, z - reach * 0.71) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x, z - reach) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x + reach * 0.71, z - reach * 0.71) - sakuraStreamLand(x, z)|)
+
+borderWithinTurned: &borderWithinTurned
+  dimensions: 2
+  type: EXPRESSION
+  expression: |
+    if(normDistIntoBiomeRelief(x, z) * 50 < min(reach, 49.9), 1,
+      |sakuraStreamLand(x + reach * 0.92, z + reach * 0.38) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x + reach * 0.38, z + reach * 0.92) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach * 0.38, z + reach * 0.92) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach * 0.92, z + reach * 0.38) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach * 0.92, z - reach * 0.38) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x - reach * 0.38, z - reach * 0.92) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x + reach * 0.38, z - reach * 0.92) - sakuraStreamLand(x, z)|
+      + |sakuraStreamLand(x + reach * 0.92, z - reach * 0.38) - sakuraStreamLand(x, z)|)
 
 samplers:
+  sakuraStreamLand: # Whose land a place is: one value for each landmass cell, so for each biome, and one for the sea
+    # with a strip of the shore: its floor lies deep, so the terrain blend pulls the ground there down further than elsewhere.
+    dimensions: 2
+    type: EXPRESSION
+    expression: if(dist2Coast(x, z) < 0.05, 9, BiomeShapeLandmassValue(x, z))
+
   sakuraStreamRadius: # Blocks from the middle of the stream system
     dimensions: 2
     type: EXPRESSION
@@ -125,35 +146,74 @@ samplers:
     variables: *variables
     expression: (arm - sakuraStreamTurn(x, z)) * sakuraStreamRadius(x, z)
 
-  # Angle to turn a place around the middle of its system so that it comes to lie in the middle of its arm; 0 in the lake.
-  # The height of a pool is asked there, so it is the same on both shores and a fall runs straight across. The next arm lies
-  # `arm` further on. Seismic's Angle runs backwards where x is below and z above the middle: its atan2 mirrors that quarter.
-  sakuraStreamAcross:
-    dimensions: 2
-    type: EXPRESSION
-    variables: *variables
-    expression: sakuraStreamTurn(x, z) - min(sakuraStreamWidth(x, z), 0.4) / 2
-
-  sakuraStreamTurning:
-    dimensions: 2
+  # An arm is cut into stretches of 12 blocks. Every place in a stretch asks the border at the same few points, in the
+  # middle of the arm, so a pool is never shorter than a stretch and a fall runs straight across. These three take the
+  # stretch as `y`: 0 is the one the place lies in, -1 and 1 the ones before and after it; 10 more is the same for the next
+  # arm. In the lake, within 36 blocks of the middle, there is no arm: `y` only moves the place inwards or outwards.
+  sakuraStreamStretch: # Blocks from the middle of the system to the middle of the stretch
+    dimensions: 3
     type: EXPRESSION
     expression: |
-      lerp(sakuraStreamRadius(x, z), 30, 0, 42, 1) * if((sakuraStreamX(x, z) < 0) && (sakuraStreamZ(x, z) > 0), -1, 1)
+      max(0, if(sakuraStreamRadius(x, z) < 36, sakuraStreamRadius(x, z), floor(sakuraStreamRadius(x, z) / 12) * 12 + 6)
+        + 12 * if(y > 5, y - 10, y))
+
+  # Angle to turn a place around the middle of its system so that it comes to lie in the middle of its arm there. Seismic's
+  # Angle runs backwards where x is below and z above the middle: its atan2 mirrors that quarter.
+  sakuraStreamAcross:
+    dimensions: 3
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      if(sakuraStreamRadius(x, z) < 36, 0,
+        sakuraStreamTurn(x, z) - if(y > 5, arm, 0)
+          - min(0.2, 0.0425 / max(0.01, lerp(sakuraStreamStretch(x, y, z) / cell - 1, -0.98, -0.4, -0.2, 3.5)))
+          + (wind((sakuraStreamStretch(x, y, z) / cell - 1) * 300, 0) - wind((sakuraStreamRadius(x, z) / cell - 1) * 300, 0)) * 0.27)
+      * if((sakuraStreamX(x, z) < 0) && (sakuraStreamZ(x, z) > 0), -1, 1)
     functions: $math/functions/interpolation.yml:functions
+    samplers:
+      wind: *wind
+
+  sakuraStreamReachAt: # Steps above the sea that a pool may stand in that stretch
+    dimensions: 3
+    type: EXPRESSION
+    expression: sakuraStreamReach(middleX(x, y, z), middleZ(x, y, z))
+    samplers: &middle
+      middleX:
+        dimensions: 3
+        type: EXPRESSION
+        expression: |
+          round(x - sakuraStreamX(x, z) + sakuraStreamStretch(x, y, z) / max(1, sakuraStreamRadius(x, z))
+            * (sakuraStreamX(x, z) * cos(sakuraStreamAcross(x, y, z)) - sakuraStreamZ(x, z) * sin(sakuraStreamAcross(x, y, z))))
+      middleZ:
+        dimensions: 3
+        type: EXPRESSION
+        expression: |
+          round(z - sakuraStreamZ(x, z) + sakuraStreamStretch(x, y, z) / max(1, sakuraStreamRadius(x, z))
+            * (sakuraStreamZ(x, z) * cos(sakuraStreamAcross(x, y, z)) + sakuraStreamX(x, z) * sin(sakuraStreamAcross(x, y, z))))
+
+  sakuraStreamReachGroundAt: # The same for the ground
+    dimensions: 3
+    type: EXPRESSION
+    expression: sakuraStreamReachGround(middleX(x, y, z), middleZ(x, y, z))
+    samplers: *middle
 
   # Steps above the sea that a pool may stand at a place, 0 to 3: the falls lie 28, 40 and 52 blocks inside the biome. Nearer
   # to the border than 28 blocks the terrain blend would let the water of a raised pool out.
   sakuraStreamReach:
     dimensions: 2
     type: EXPRESSION
-    expression: &reachOf if(border1(x, z) > 0, 0, if(border2(x, z) > 0, 1, if(border3(x, z) > 0, 2, 3)))
+    expression: &reachOf |
+      if((border1(x, z) > 0) || (border1Turned(x, z) > 0), 0, if(border2(x, z) > 0, 1, if(border3(x, z) > 0, 2, 3)))
     samplers:
       border1:
         <<: *borderWithin
-        variables:
+        variables: &near
           reach: 28
+      border1Turned:
+        <<: *borderWithinTurned
+        variables: *near
       border2:
-        <<: *borderWithin
+        <<: *borderWithinTurned
         variables:
           reach: 40
       border3:
@@ -161,7 +221,7 @@ samplers:
         variables:
           reach: 52
 
-  # The same with every fall 12 blocks further out, for the ground: at the foot of a fall it still holds the pool above.
+  # The same with every fall 12 blocks further out, for the ground.
   sakuraStreamReachGround:
     dimensions: 2
     type: EXPRESSION
@@ -169,10 +229,13 @@ samplers:
     samplers:
       border1:
         <<: *borderWithin
-        variables:
+        variables: &nearer
           reach: 16
+      border1Turned:
+        <<: *borderWithinTurned
+        variables: *nearer
       border2:
-        <<: *borderWithin
+        <<: *borderWithinTurned
         variables:
           reach: 28
       border3:
@@ -180,84 +243,57 @@ samplers:
         variables:
           reach: 40
 
-  # Steps above the sea of the water at a place: what the reach allows in the middle of its arm. Where the border comes a
-  # little nearer for less than 20 blocks of the arm, the pool goes on: a fall down is not followed by one up.
+  # Steps above the sea of the water at a place: what the border allows in its stretch of the arm. One stretch between two
+  # higher ones is filled up, so that a fall down is not followed by one up. In the lake a pool narrower than 12 blocks
+  # falls away: the four-block grid of the ground could not hold it.
   sakuraStreamPool:
     dimensions: 2
     type: EXPRESSION
     expression: |
-      min(sakuraStreamReachGround(px(x, z), pz(x, z)),
-        if(sakuraStreamReach(px(x, z), pz(x, z)) > 2, 3,
-          max(sakuraStreamReach(px(x, z), pz(x, z)),
-            min(sakuraStreamReach(inX(x, z), inZ(x, z)), sakuraStreamReach(outX(x, z), outZ(x, z))))))
-    samplers:
-      # The place in the middle of its arm (`next` 0) or of the next one, `out` blocks further from the middle of the system.
-      px: &px
-        dimensions: 2
-        type: EXPRESSION
-        variables: &here
-          next: 0
-          out: 0
-        expression: |
-          x - sakuraStreamX(x, z)
-            + max(0, sakuraStreamRadius(x, z) + out) / max(1, sakuraStreamRadius(x, z))
-            * (sakuraStreamX(x, z) * cos((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z))
-              - sakuraStreamZ(x, z) * sin((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z)))
-      pz: &pz
-        dimensions: 2
-        type: EXPRESSION
-        variables: *here
-        expression: |
-          z - sakuraStreamZ(x, z)
-            + max(0, sakuraStreamRadius(x, z) + out) / max(1, sakuraStreamRadius(x, z))
-            * (sakuraStreamZ(x, z) * cos((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z))
-              + sakuraStreamX(x, z) * sin((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z)))
-      inX:
-        <<: *px
-        variables: &inwards
-          next: 0
-          out: -10
-      inZ:
-        <<: *pz
-        variables: *inwards
-      outX:
-        <<: *px
-        variables: &outwards
-          next: 0
-          out: 10
-      outZ:
-        <<: *pz
-        variables: *outwards
+      if(sakuraStreamRadius(x, z) < 36,
+        min(sakuraStreamReach(x, z), max(
+          min(sakuraStreamReach(x - 6, z), sakuraStreamReach(x + 6, z)),
+          min(sakuraStreamReach(x, z - 6), sakuraStreamReach(x, z + 6)))),
+        if(sakuraStreamReachAt(x, 0, z) > 2, 3,
+          max(sakuraStreamReachAt(x, 0, z), min(sakuraStreamReachGroundAt(x, 0, z),
+            min(sakuraStreamReachAt(x, 0 - 1, z), sakuraStreamReachAt(x, 1, z))))))
 
-  sakuraStreamPoolGround: # Steps above the sea of the pool that the ground has to hold: between two arms the higher one
+  # Steps above the sea of the pool that the ground has to hold: the highest of a stretch and the two beside it, so that
+  # the banks still stand at the foot of a fall. One for each side of the land between two arms; far from the water, where
+  # it does not matter, 3.
+  sakuraStreamBeachPool:
+    dimensions: 2
+    type: EXPRESSION
+    # Around the lake the arms lie close together, so there the water on every side counts.
+    expression: |
+      if(sakuraStreamBeach(x, z) > 40, 3,
+        max(max(sakuraStreamReachAt(x, 0, z), max(sakuraStreamReachAt(x, 0 - 1, z), sakuraStreamReachAt(x, 1, z))),
+          if(sakuraStreamRadius(x, z) > 60, 0,
+            max(max(sakuraStreamReach(x - 8, z), sakuraStreamReach(x + 8, z)),
+              max(sakuraStreamReach(x, z - 8), sakuraStreamReach(x, z + 8))))))
+
+  sakuraStreamCliffPool:
     dimensions: 2
     type: EXPRESSION
     expression: |
-      max(
-        if(sakuraStreamBeach(x, z) < 12, sakuraStreamReachGround(px(x, z), pz(x, z)), sakuraStreamReachGround(x, z)),
-        if(sakuraStreamCliff(x, z) < 12, sakuraStreamReachGround(nextX(x, z), nextZ(x, z)), 0))
-    samplers:
-      px: *px
-      pz: *pz
-      nextX:
-        <<: *px
-        variables: &nextArm
-          next: 1.2566370614
-          out: 0
-      nextZ:
-        <<: *pz
-        variables: *nextArm
+      if(sakuraStreamCliff(x, z) > 40, 3,
+        max(sakuraStreamReachAt(x, 10, z), max(sakuraStreamReachAt(x, 9, z), sakuraStreamReachAt(x, 11, z))))
 
-  sakuraStreamShore: # Blocks to the nearest water, or to the next stream system, whose arms may end there
+  sakuraStreamNextSystem: # Blocks to the next stream system, whose arms may end there
     dimensions: 2
     type: EXPRESSION
     variables: *variables
-    expression: |
-      max(0, min(min(sakuraStreamBeach(x, z), sakuraStreamCliff(x, z)), (between(x, z) + 1) * cell / 2))
+    expression: (between(x, z) + 1) * cell / 2
     samplers:
       between:
         <<: *streamCell
         return: Distance2Sub
+
+  sakuraStreamShore: # Blocks to the nearest water, or to the next stream system
+    dimensions: 2
+    type: EXPRESSION
+    expression: |
+      max(0, min(min(sakuraStreamBeach(x, z), sakuraStreamCliff(x, z)), sakuraStreamNextSystem(x, z)))
 
   sakuraStreamDepth: # Blocks of water: 2 at the shore, 4 in the lake
     dimensions: 2

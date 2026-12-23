@@ -22,19 +22,28 @@ terrain:
         dimensions: 2
         type: EXPRESSION
         variables: *variables
-        # The hills, held up where a raised pool lies on low ground, cut down along the streams: gently over the beach,
-        # steeply on the rocky side.
+        # The hills, cut down along the streams, gently over the beach and steeply on the rocky side, but never below what
+        # the pool there needs.
         expression: |
-          sea + min(
-            max(
+          sea + max(
+            min(
               foot + herp(normDistIntoBiome(x, z), 0.05, 0, 0.6, height)
                 + surfaceVariation(x, z) * variation * min(1, normDistIntoBiome(x, z) * 3),
-              poolStep * sakuraStreamPoolGround(x, z) + 2.5 - 0.5 * max(0, sakuraStreamShore(x, z) - 8)),
-            poolStep * sakuraStreamPoolGround(x, z) + 1.5
-              + max(0, min(
-                0.3 * sakuraStreamBeach(x, z) + 0.4 * max(0, sakuraStreamBeach(x, z) - 8),
-                1.6 * sakuraStreamCliff(x, z))))
-        functions: $math/functions/interpolation.yml:functions
+              min(
+                poolStep * sakuraStreamBeachPool(x, z) + 1.5
+                  + 0.3 * max(0, sakuraStreamBeach(x, z)) + 0.4 * max(0, sakuraStreamBeach(x, z) - 8),
+                poolStep * sakuraStreamCliffPool(x, z) + 1.5 + 1.6 * sakuraStreamCliff(x, z))),
+            max(
+              bank(poolStep * sakuraStreamBeachPool(x, z), max(0, sakuraStreamBeach(x, z))),
+              max(
+                bank(poolStep * sakuraStreamCliffPool(x, z), sakuraStreamCliff(x, z)),
+                bank(poolStep * sakuraStreamReachGround(x, z), sakuraStreamNextSystem(x, z)))))
+        functions:
+          "<<":
+          - math/functions/interpolation.yml:functions
+          bank: # The ground that holds a pool, `way` blocks from its water
+            arguments: [pool, way]
+            expression: pool + 1.5 + min(1, way * 0.3) - 0.5 * max(0, way - 8)
         samplers:
           surfaceVariation:
             dimensions: 2

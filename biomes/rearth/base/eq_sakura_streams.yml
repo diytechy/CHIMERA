@@ -2,85 +2,59 @@ id: EQ_SAKURA_STREAMS
 type: BIOME
 abstract: true
 
+# Low hills around streams. The water itself comes from math/samplers/sakura_streams.yml and the MOUNTAIN_RIVERS
+# palettes; this ground only has to stand above it everywhere, and does so by 1.5 blocks at the shore.
 vars: &variables
-  base: 65
-  height: 30
-  variation: 13
+  sea: $meta.yml:ocean-level
+  poolStep: $math/samplers/sakura_streams.yml:variables.poolStep
+  foot: 3        # height of the ground above the sea at the biome's border
+  height: 17     # how much the ground rises from there to the inside
+  variation: 11  # the hills on top of it, up and down
 
 terrain:
   sampler:
     dimensions: 3
     type: EXPRESSION
     variables: *variables
-    expression: |
-      // positive / higher = solid
-      -y + base + BiomeShapeSealevelElevation(x,z)
-      + (lerp(biomeInfluence(x,z),
-        0.7, terrace(min(biomeInfluence(x,z), 0.75)* 5, 11) / 4 * height * (mountainRandomness(x,z) * 0.4 + 1),
-        0.25, surfaceVariation(x + 5000, z) * variation)
-      + surfaceVariation(x,z) * variation) * biomeInfluence(x,z)
-      + riverMask(x, y, z) * 60
-    functions:
-      terrace:
-        arguments: [x, terraceStrength]
-        expression: round(x) + 0.5 * (2*(x - round(x)))^terraceStrength
+    expression: -y + ground(x, z) + BiomeShapeSealevelElevation(x, z)
     samplers:
-      cellMountains:
+      ground:
         dimensions: 2
-        type: LINEAR
-        min: -1
-        max: 0.2
-        sampler: &cellMountainsSampler
-          dimensions: 2
-          type: CELLULAR
-          frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
-          jitter: ${customization.yml:biomeSpread.cellJitter}
-          distance: Euclidean
-      mountainRandomness:
-        dimensions: 2
-        type: CELLULAR
-        frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
-        jitter: ${customization.yml:biomeSpread.cellJitter}
-        distance: Euclidean
-        return: CellValue
-      surfaceVariation:
-        dimensions: 2
-        type: FBM
-        sampler:
-          type: OPEN_SIMPLEX_2S
-          frequency: 0.002
-        octaves: 3
-        lacunarity: 3.6
-        gain: 0.37
-      riverMask:
-        dimensions: 3
         type: EXPRESSION
         variables: *variables
+        # The hills, cut down along the streams, gently over the beach and steeply on the rocky side, but never below what
+        # the pool there needs.
         expression: |
-          clamp(abs(abs(riverBaseAngle(x,z) * 3) +    // basic line from center
-            riverAngleVariation(cellMountains(x,z) * 300, 0) * 0.27   // vary angle slightly going outwards
-            - rivers(x,z)) % (6.28 / 5) * lerp(cellMountains(x,z), -0.98, -0.4, -0.2, 3.5) // ensure river has proper width
-            - 0.175 + riverAngleVariation(cellMountains(x,z) * 400, x / 300 + z / 200) * 0.02, -0.13, 0)   // vary the river width going outwad, then clamp it to a min and max height
+          sea + max(
+            min(
+              foot + herp(normDistIntoBiome(x, z), 0.05, 0, 0.6, height)
+                + surfaceVariation(x, z) * variation * min(1, normDistIntoBiome(x, z) * 3),
+              min(
+                poolStep * sakuraStreamBeachPool(x, z) + 1.5
+                  + 0.3 * max(0, sakuraStreamBeach(x, z)) + 0.4 * max(0, sakuraStreamBeach(x, z) - 8),
+                poolStep * sakuraStreamCliffPool(x, z) + 1.5 + 1.6 * sakuraStreamCliff(x, z))),
+            max(
+              bank(poolStep * sakuraStreamBeachPool(x, z), max(0, sakuraStreamBeach(x, z))),
+              max(
+                bank(poolStep * sakuraStreamCliffPool(x, z), sakuraStreamCliff(x, z)),
+                if(sakuraStreamNextSystem(x, z) > 24, 0,
+                  bank(poolStep * sakuraStreamReachGround(x, z), sakuraStreamNextSystem(x, z))))))
+        functions:
+          "<<":
+          - math/functions/interpolation.yml:functions
+          bank: # The ground that holds a pool, `way` blocks from its water
+            arguments: [pool, way]
+            expression: pool + 1.5 + min(1, way * 0.3) - max(0, way - 8)
         samplers:
-          cellMountains: *cellMountainsSampler
-          rivers:
+          surfaceVariation:
             dimensions: 2
-            type: CELLULAR
-            frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
-            jitter: ${customization.yml:biomeSpread.cellJitter}
-            distance: Euclidean
-            return: Angle
-          riverAngleVariation:
-            dimensions: 2
-            type: OPEN_SIMPLEX_2S
-            frequency: 0.014
-          riverBaseAngle:
-            dimensions: 2
-            type: CELLULAR
-            frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
-            jitter: ${customization.yml:biomeSpread.cellJitter}
-            distance: Euclidean
-            return: CellValue
+            type: FBM
+            sampler:
+              type: OPEN_SIMPLEX_2S
+              frequency: 0.002
+            octaves: 3
+            lacunarity: 3.6
+            gain: 0.37
   sampler-2d:
     dimensions: 2
     type: CONSTANT

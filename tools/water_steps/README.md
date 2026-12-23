@@ -38,10 +38,10 @@ water in steps when more than 1 in 100 of its neighbouring pairs of water column
 water. Generated water sleeps until a block beside it changes, so this is not seen at first; it is seen when somebody
 builds there.
 
+Rivers climb on purpose, so they are listed apart from still water and never count as faulty.
+
 ## What it cannot judge
 
-- **Water set by `ocean.sampler`**: sinkholes, volcanoes, prismatic springs, lava fields and rivers. The Rust generator did
-  not read that key when this was written (HomeHub WI-576). They are listed as "not measured". Take their names out of
-  `UNREAD` in `water_steps.py` once it does.
+- **Water set by `ocean.sampler`** (sinkholes, volcanoes, prismatic springs, lava fields, rivers), with a generator from
+  before HomeHub WI-576: that one never read the key and left such water out or put it at a fixed height.
 - **Ice**: a frozen surface is ground to this tool.
-- **Rivers** climb on purpose, in steps with bubble columns.

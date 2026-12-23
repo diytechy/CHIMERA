@@ -9,7 +9,7 @@ What counts (README.md says why):
   fall         a step that is meant: moving water stands in it, or it is 3 blocks or higher between two pools of 24 columns or more
   fault        every other step
 A biome has water in steps when more than 1 in 100 of its neighbouring pairs is a fault, and at least 20 pairs are.
-Exit code 1 if any biome judged has it. Biomes whose water the Rust generator does not place yet are listed, not judged.
+Exit code 1 if any biome has it. Rivers climb on purpose: they are listed apart and never count as faulty.
 """
 import argparse
 import csv
@@ -23,12 +23,10 @@ import land
 FALL = 3
 POOL = 24
 SHARE, PAIRS = .01, 20
-# The pack gives the height of the water in these by `ocean.sampler`, which the Rust generator does not read (HomeHub WI-576).
-UNREAD = ("SINKHOLE", "VOLCANO", "PRISMATIC", "LAVA_FIELDS", "CRATER", "RIVER", "SPRING")
 
 
-def unread(name):
-    return any(w in name for w in UNREAD)
+def river(name):
+    return "RIVER" in name
 
 
 def judge(col):
@@ -94,14 +92,14 @@ def main():
         if only and name not in only:
             continue
         share = s["faults"] / s["pairs"] if s["pairs"] else 0
-        verdict = "not measured" if unread(name) else "steps" if share > SHARE and s["faults"] >= PAIRS else "level" if s["water"] else "no open water"
+        verdict = ("river" if river(name) and s["water"] else "steps" if share > SHARE and s["faults"] >= PAIRS else "level" if s["water"] else "no open water")
         rows.append(dict(biome=name, verdict=verdict, share=round(100 * share, 2), **{k: s[k] for k in keys if k != "chunks"}))
-    order = {"steps": 0, "not measured": 1, "level": 2, "no open water": 3}
+    order = {"steps": 0, "river": 1, "level": 2, "no open water": 3}
     rows.sort(key=lambda r: (order[r["verdict"]], -r["share"], r["biome"]))
     head = ("biome", "verdict", "share", "columns", "water", "pairs", "faults", "falls", "highest", "moves")
     print(f"{'biome':34}{'verdict':>14}{'faults %':>9}{'columns':>9}{'water':>8}{'pairs':>8}{'faults':>8}{'falls':>7}{'highest':>8}{'would move':>11}")
     for r in rows:
-        if a.all or only or r["verdict"] == "steps":
+        if a.all or only or r["verdict"] in ("steps", "river"):
             print(f"{r['biome']:34}{r['verdict']:>14}{r['share']:9}{r['columns']:9}{r['water']:8}{r['pairs']:8}{r['faults']:8}{r['falls']:7}{r['highest']:8}{r['moves']:11}")
     print({v: sum(r["verdict"] == v for r in rows) for v in order})
     if a.csv:

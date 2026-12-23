@@ -142,16 +142,17 @@ fn main() {
     if mode == "cells" {
         let (x0, z0, x1, z1, step): (i32, i32, i32, i32, i32) = (arg(&a, 6), arg(&a, 7), arg(&a, 8), arg(&a, 9), arg(&a, 10));
         let (nx, nz) = (((x1 - x0) / step) as usize, ((z1 - z0) / step) as usize);
+        // Bands of 1,024 blocks: the biomes are made in squares of some hundred blocks, and each worker makes its own.
+        let rows_each = (1024 / step).max(1) as usize;
         let rows = Mutex::new(vec![0u16; nx * nz]);
         std::thread::scope(|s| {
             for _ in 0..threads {
                 std::thread::Builder::new().stack_size(64 << 20).spawn_scoped(s, || {
                     let mut wk = Worker::new(&w, seed);
                     loop {
-                        // Bands of 8 rows, so that a worker's pipeline chunks serve more than one row.
-                        let band = next.fetch_add(1, Ordering::Relaxed) * 8;
+                        let band = next.fetch_add(1, Ordering::Relaxed) * rows_each;
                         if band >= nx { break }
-                        for i in band..(band + 8).min(nx) {
+                        for i in band..(band + rows_each).min(nx) {
                             let row: Vec<u16> = (0..nz).map(|j| wk.base_biome(x0 + i as i32 * step, z0 + j as i32 * step) as u16).collect();
                             rows.lock().unwrap()[i * nz..(i + 1) * nz].copy_from_slice(&row);
                         }

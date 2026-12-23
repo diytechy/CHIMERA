@@ -180,28 +180,54 @@ samplers:
         variables:
           reach: 40
 
-  sakuraStreamPool: # Steps above the sea of the water at a place, never more than the ground holds there
+  # Steps above the sea of the water at a place: what the reach allows in the middle of its arm. Where the border comes a
+  # little nearer for less than 20 blocks of the arm, the pool goes on: a fall down is not followed by one up.
+  sakuraStreamPool:
     dimensions: 2
     type: EXPRESSION
     expression: |
-      min(sakuraStreamReach(px(x, z), pz(x, z)), sakuraStreamReachGround(px(x, z), pz(x, z)))
+      min(sakuraStreamReachGround(px(x, z), pz(x, z)),
+        if(sakuraStreamReach(px(x, z), pz(x, z)) > 2, 3,
+          max(sakuraStreamReach(px(x, z), pz(x, z)),
+            min(sakuraStreamReach(inX(x, z), inZ(x, z)), sakuraStreamReach(outX(x, z), outZ(x, z))))))
     samplers:
+      # The place in the middle of its arm (`next` 0) or of the next one, `out` blocks further from the middle of the system.
       px: &px
         dimensions: 2
         type: EXPRESSION
-        variables:
+        variables: &here
           next: 0
+          out: 0
         expression: |
-          x + sakuraStreamX(x, z) * (cos((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z)) - 1)
-            - sakuraStreamZ(x, z) * sin((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z))
+          x - sakuraStreamX(x, z)
+            + max(0, sakuraStreamRadius(x, z) + out) / max(1, sakuraStreamRadius(x, z))
+            * (sakuraStreamX(x, z) * cos((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z))
+              - sakuraStreamZ(x, z) * sin((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z)))
       pz: &pz
         dimensions: 2
         type: EXPRESSION
-        variables:
-          next: 0
+        variables: *here
         expression: |
-          z + sakuraStreamZ(x, z) * (cos((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z)) - 1)
-            + sakuraStreamX(x, z) * sin((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z))
+          z - sakuraStreamZ(x, z)
+            + max(0, sakuraStreamRadius(x, z) + out) / max(1, sakuraStreamRadius(x, z))
+            * (sakuraStreamZ(x, z) * cos((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z))
+              + sakuraStreamX(x, z) * sin((sakuraStreamAcross(x, z) - next) * sakuraStreamTurning(x, z)))
+      inX:
+        <<: *px
+        variables: &inwards
+          next: 0
+          out: -10
+      inZ:
+        <<: *pz
+        variables: *inwards
+      outX:
+        <<: *px
+        variables: &outwards
+          next: 0
+          out: 10
+      outZ:
+        <<: *pz
+        variables: *outwards
 
   sakuraStreamPoolGround: # Steps above the sea of the pool that the ground has to hold: between two arms the higher one
     dimensions: 2
@@ -215,12 +241,12 @@ samplers:
       pz: *pz
       nextX:
         <<: *px
-        variables:
+        variables: &nextArm
           next: 1.2566370614
+          out: 0
       nextZ:
         <<: *pz
-        variables:
-          next: 1.2566370614
+        variables: *nextArm
 
   sakuraStreamShore: # Blocks to the nearest water, or to the next stream system, whose arms may end there
     dimensions: 2

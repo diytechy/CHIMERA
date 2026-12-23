@@ -18,6 +18,7 @@ features:
   # - SPARSE_FOSSILS
   processors:
   - RIVER_SOULSAND
+  sculk:
   - RIVER_STEP_TRANSITION
   river-decoration:
   - COVE_GLOW_LICHEN

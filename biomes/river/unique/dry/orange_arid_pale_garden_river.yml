@@ -28,4 +28,5 @@ features:
   - PALE_OAK_BUSHES
   processors:
   - RIVER_SOULSAND
+  sculk:
   - RIVER_STEP_TRANSITION

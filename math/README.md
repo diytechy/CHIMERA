@@ -222,7 +222,6 @@ are listed per file. To **see** any of these, render them with the NoiseTool CLI
 | `trenches.yml` | Ocean trenches | trench distance/shape samplers | 🔶 fork |
 | `spots.yml` | Point features (volcanoes, sinkholes, special caves) | `special_caves`, `special_caveDist`, `platforms`, `spotTemperature`, `spotPlacer` | 🔶 fork |
 | `special_cave_carving.yml` | Special-cave carvers | carving samplers for `EQ_INFERNO_ISLE` et al. | 🔶 fork |
-| `sakura_streams.yml` | The streams of SAKURA_STREAMS: where water lies, how high, how far away | `sakuraStreamWater`, `sakuraStreamPool`, `sakuraStreamShore`, `sakuraStreamMaterial` | 🟢 base concept |
 | `spawnIsland.yml` | Spawn-area island | spawn island shaping | 🟢 base concept |
 | `simplex.yml` | Shared simplex helpers | generic reusable simplex leaves | 🟢 |
 | `biomes_small.yml` / `biomes_large.yml` / `biomes_ocean.yml` | Biome-shape selector fields | `BiomeShapeLandmassTemperature`, `BiomeShapeOceanValue`, `BiomeShapeMesaTemperature`, … (drive the climate distribution stages) | 🟢 base concept |

@@ -1,34 +1,25 @@
 id: MOUNTAIN_RIVERS_SAND
 type: PALETTE
 
-# The streams' water, its falls and its bed stand at heights of their own (math/samplers/sakura_streams.yml), so this
-# palette carves: it puts air where the ground stands above the water. Every list has the same eight entries in the same
-# order: air, still water, the lip of a fall, falling water, bed, land, beach, rock.
+# The ground of SAKURA_STREAMS under the water: sand near the shore, blue terracotta in the middle of a stream.
 layers:
   - materials:
-      - minecraft:air: 1
-      - minecraft:water: 1
-      - minecraft:water[level=1]: 1
-      - minecraft:water[level=8]: 1
+      - minecraft:sand: 1
       - minecraft:blue_terracotta: 1
-      - minecraft:sand: 1
-      - minecraft:sand: 1
-      - minecraft:stone: 1
-    layers: 3
+    layers: 1
   - materials:
-      - minecraft:air: 1
-      - minecraft:water: 1
-      - minecraft:water[level=1]: 1
-      - minecraft:water[level=8]: 1
+      - minecraft:sand: 1
       - minecraft:blue_terracotta: 1
-      - minecraft:stone: 1
-      - minecraft:stone: 1
-      - minecraft:stone: 1
-    layers: 13
+    layers: 2
   - materials: minecraft:stone
     layers: 1
 
 sampler:
   dimensions: 3
   type: EXPRESSION
-  expression: sakuraStreamMaterial(x, y, z)
+  variables:
+    sea: $meta.yml:ocean-level
+  # Only where water covers it: near a river or the coast the bed rises out of the water, and there it is sand.
+  expression: if((stream(x, z) < -6) && (y < sea - 2), 1, -1)
+  samplers:
+    stream: $biomes/rearth/base/eq_sakura_streams.yml:terrain.sampler.samplers.ground.samplers.stream

@@ -142,25 +142,27 @@ fn main() {
     if mode == "cells" {
         let (x0, z0, x1, z1, step): (i32, i32, i32, i32, i32) = (arg(&a, 6), arg(&a, 7), arg(&a, 8), arg(&a, 9), arg(&a, 10));
         let (nx, nz) = (((x1 - x0) / step) as usize, ((z1 - z0) / step) as usize);
-        // Bands of 1,024 blocks: the biomes are made in squares of some hundred blocks, and each worker makes its own.
-        let rows_each = (1024 / step).max(1) as usize;
-        let rows = Mutex::new(vec![0u16; nx * nz]);
+        // Squares of 1,024 blocks: the biomes are made in squares of some hundred blocks, and a worker keeps only its last few.
+        let side = (1024 / step).max(1) as usize;
+        let (across, down) = (nx.div_ceil(side), nz.div_ceil(side));
+        let grid = Mutex::new(vec![0u16; nx * nz]);
         std::thread::scope(|s| {
             for _ in 0..threads {
                 std::thread::Builder::new().stack_size(64 << 20).spawn_scoped(s, || {
                     let mut wk = Worker::new(&w, seed);
                     loop {
-                        let band = next.fetch_add(1, Ordering::Relaxed) * rows_each;
-                        if band >= nx { break }
-                        for i in band..(band + rows_each).min(nx) {
-                            let row: Vec<u16> = (0..nz).map(|j| wk.base_biome(x0 + i as i32 * step, z0 + j as i32 * step) as u16).collect();
-                            rows.lock().unwrap()[i * nz..(i + 1) * nz].copy_from_slice(&row);
-                        }
+                        let k = next.fetch_add(1, Ordering::Relaxed);
+                        if k >= across * down { break }
+                        let (i0, j0) = (k / down * side, k % down * side);
+                        let square: Vec<(usize, u16)> = (i0..(i0 + side).min(nx)).flat_map(|i| (j0..(j0 + side).min(nz)).map(move |j| (i, j)))
+                            .map(|(i, j)| (i * nz + j, wk.base_biome(x0 + i as i32 * step, z0 + j as i32 * step) as u16)).collect();
+                        let mut g = grid.lock().unwrap();
+                        for (at, b) in square { g[at] = b; }
                     }
                 }).unwrap();
             }
         });
-        let bytes: Vec<u8> = rows.into_inner().unwrap().iter().flat_map(|v| v.to_le_bytes()).collect();
+        let bytes: Vec<u8> = grid.into_inner().unwrap().iter().flat_map(|v| v.to_le_bytes()).collect();
         std::fs::write(format!("{out}.bin"), bytes).unwrap();
         println!("{} points in {:.1} s", nx * nz, clock.elapsed().as_secs_f64());
     } else {

@@ -718,30 +718,30 @@ that until HomeHub WI-574. Its water now lies level, and this is the way to do i
 2. **The palette carves.** A material sampler gets `y`, so a thick layer can put air, water and bed at exact heights
    (`sakuraStreamMaterial`, `palettes/rearth/mountain_rivers*.yml`). It works per column; the terrain grid of 4 blocks
    only has to leave the ground *above* the water, by 1.5 blocks at the shore.
-3. **A fall is made of water that stands still by the game's own rule**: beside the upper pool a column with
-   `water[level=1]` at the lip and `water[level=8]` below it, down to the lower pool. Nothing starts to run when somebody
+3. **A fall is made of flowing-water blocks that the game's own rule leaves as they are**: beside the upper pool a column with
+   `water[level=1]` at the lip and `water[level=8]` below it, down to the lower pool. Nothing spreads or runs out when somebody
    builds there.
 4. **Keep raised pools 28 blocks away from the biome's border.** The terrain blend reaches 32 blocks and pulls the ground
-   down to the neighbour's. Nearer to the border the water stands at the sea's height, where every biome holds it.
-   Neither `BiomeShapeLandmassDist2Center` nor `dist2Coast` is a distance in blocks: `borderWithin` asks places around for
-   their landmass cell, and `sakuraStreamCoast` divides by how fast `dist2Coast` grows.
-5. **Give a pool a least length**, and let the ground ask the very same places as the water. Without that a pool one or two
+   down to the neighbour's. Nearer to the border the water stands at sea level, as in the neighbouring biome.
+   Neither `BiomeShapeLandmassDist2Center` nor `dist2Coast` is a distance in blocks: `borderWithin` samples places around for
+   their landmass cell, and `sakuraStreamCoast` divides by how fast `dist2Coast` changes there.
+5. **Give a pool a minimum length**, and sample the same places for the ground as for the water. Without that a pool one or two
    blocks wide appears where a test like `borderWithin` flickers, and the terrain grid of 4 blocks builds no bank for it.
    The streams are cut into stretches of 12 blocks (`sakuraStreamReachAt`).
 6. **Keep caves away from the bed** (`carving` in `sakura_streams.yml`), or the water hangs over a hole.
 
 `ocean.sampler` is the other way: it sets the height of a biome's sea per column. It suits one body of water per biome.
 
-**The check:** [`tools/water_steps`](tools/water_steps/README.md) makes land and names every biome whose open water lies in
+**The check:** [`tools/water_steps`](tools/water_steps/README.md) makes land and lists every biome whose open water lies in
 steps. Run it for the biome after a change to its water or ground.
 
 **Two traps met on the way.** CELLULAR's `return: Angle` is mirrored where x lies below and z above the middle of the cell
-(Seismic's `atan2`), so arms drawn with it are cut along that diagonal. And write a
-division by a root with `sqrt(b)`, not `b^0.5`: Java Terra works out `a / b^0.5` with a quick approximation that is off by
+(Seismic's `atan2`), so arms drawn with it are cut along that diagonal. And when dividing
+by a square root, write `sqrt(b)`, not `b^0.5`: Java Terra works out `a / b^0.5` with a quick approximation that is off by
 up to 0.2 %, and the Rust generator does not.
 
-**Speed.** A pack sampler in Java Terra remembers only the last place it was asked for. Where many columns ask the same few
-places, put `type: CACHE` around it (without `exp`, a key the Rust generator does not know); in this biome that and asking
+**Speed.** A pack sampler in Java Terra remembers only the last place it was sampled at. Where many columns sample the same few
+places, wrap it in `type: CACHE` (without `exp`, a key the Rust generator does not know); in this biome that and asking
 fewer places brought the cost of the terrain from 1.5 times that of the old streams to about 1.1 times.
 
 ---

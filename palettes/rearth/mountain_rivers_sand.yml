@@ -2,7 +2,7 @@ id: MOUNTAIN_RIVERS_SAND
 type: PALETTE
 
 # The streams' water, its falls and its bed stand at heights of their own (math/samplers/sakura_streams.yml), so this
-# palette carves: it puts air where the ground stands above the water. Every list holds the same eight places in the same
+# palette carves: it puts air where the ground stands above the water. Every list has the same eight entries in the same
 # order: air, still water, the lip of a fall, falling water, bed, land, beach, rock.
 layers:
   - materials:

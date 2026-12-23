@@ -19,7 +19,9 @@ def main():
     biomes = land.names(prefix)[0]
     flat = np.fromfile(prefix + ".bin", "<u2")
     size = int(round(len(flat) ** .5))
-    grid = flat.reshape(size, -1)
+    if size * size != len(flat):
+        sys.exit(f"{prefix}.bin is not a square map: give `waterscan cells` a square area")
+    grid = flat.reshape(size, size)
     rng = np.random.default_rng(1)
     chosen, thin = {}, []
     for b in np.unique(grid):

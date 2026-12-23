@@ -2,8 +2,8 @@
 # The streams of SAKURA_STREAMS (HomeHub WI-574): where the water lies, how high, and how far away it is.
 #
 # A stream system fills one cell of `streamCell`: a lake in the middle and five arms that wind outwards. The water lies
-# level in pools, and falls 5 blocks from one pool to the next. How high a pool stands hangs only on how deep the place
-# lies inside the biome, so all arms and all neighbouring systems agree. The lowest pool is the sea.
+# level in pools, and falls 5 blocks from one pool to the next. How high a pool stands depends only on how far the
+# place lies inside the biome, so all arms and all neighbouring systems agree. The lowest pool is the sea.
 #
 # Who does what:
 #   palettes/rearth/mountain_rivers*.yml   put air, water, falling water and the bed at exact heights
@@ -24,9 +24,10 @@ streamCell: &streamCell
   jitter: ${customization.yml:biomeSpread.cellJitter}
   distance: Euclidean
 
-# 0 where the biome reaches at least `reach` blocks further on every side, the coast apart; more than 0 elsewhere. A river
-# and a spot tell how near they are. The next landmass cell does not, so eight places around are asked for their cell. Two
-# rings turned against each other leave no gap that a corner of the next biome fits into.
+# 0 where the biome extends at least `reach` blocks in every direction, not counting the coast; more than 0 elsewhere. For
+# rivers and spots (spots.yml) normDistIntoBiomeRelief gives the distance. For the next landmass cell nothing does, so
+# eight places around are asked for their cell. The second ring is turned by half a step, so that together they leave no
+# gap wide enough for a corner of the next biome.
 borderWithin: &borderWithin
   dimensions: 2
   type: EXPRESSION
@@ -110,7 +111,7 @@ samplers:
         type: OPEN_SIMPLEX_2S
         frequency: 0.014
 
-  sakuraStreamWidth: # Angle that the water of an arm takes; more than `arm` in the lake
+  sakuraStreamWidth: # Angular width of an arm's water; more than `arm` in the lake
     dimensions: 2
     type: EXPRESSION
     variables: *variables
@@ -125,7 +126,7 @@ samplers:
     dimensions: 2
     type: EXPRESSION
     variables: *variables
-    # The width shrinks fast around the lake, so there the angle alone would make the way to the water too long.
+    # The width shrinks fast around the lake, so there the angle alone would overestimate the distance to the water.
     expression: |
       (sakuraStreamTurn(x, z) - sakuraStreamWidth(x, z)) * sakuraStreamRadius(x, z)
       / slantwise(0.21 * sakuraStreamRadius(x, z) * sakuraStreamWidth(x, z) * sakuraStreamWidth(x, z))
@@ -142,8 +143,8 @@ samplers:
 
   # An arm is cut into stretches of 12 blocks. Every place in a stretch asks the border at the same few points, in the
   # middle of the arm, so a pool is never shorter than a stretch and a fall runs straight across. These three take the
-  # stretch as `y`: 0 is the one the place lies in, -1 and 1 the ones before and after it; 10 more is the same for the next
-  # arm. In the lake, within 36 blocks of the middle, there is no arm: `y` only moves the place inwards or outwards.
+  # stretch as `y`: 0 is the one the place lies in, -1 and 1 the ones before and after it; adding 10 selects the
+  # next arm. In the lake, within 36 blocks of the middle, there is no arm: `y` only moves the place inwards or outwards.
   sakuraStreamStretch: # Blocks from the middle of the system to the middle of the stretch
     dimensions: 3
     type: EXPRESSION
@@ -151,7 +152,7 @@ samplers:
       max(0, if(sakuraStreamRadius(x, z) < 36, sakuraStreamRadius(x, z), floor(sakuraStreamRadius(x, z) / 12) * 12 + 6)
         + 12 * if(y > 5, y - 10, y))
 
-  # Angle to turn a place around the middle of its system so that it comes to lie in the middle of its arm there. Seismic's
+  # Angle to turn a place around the middle of its system so that it lands in the middle of its arm there. Seismic's
   # Angle runs backwards where x is below and z above the middle: its atan2 mirrors that quarter.
   sakuraStreamAcross:
     dimensions: 3
@@ -191,7 +192,7 @@ samplers:
     expression: sakuraStreamReachGround(middleX(x, y, z), middleZ(x, y, z))
     samplers: *middle
 
-  # About how many blocks the sea is away: `dist2Coast` is no distance, so it is divided by how fast it grows here. A strip
+  # About how many blocks the sea is away: `dist2Coast` is not in blocks, so it is divided by how fast it changes here. A strip
   # of the shore counts as sea, for the sea's floor lies deep and pulls the ground down further than another biome does.
   sakuraStreamCoast:
     dimensions: 2
@@ -256,8 +257,8 @@ samplers:
             reach: 40
 
   # Steps above the sea of the water at a place: what the border allows in its stretch of the arm. One stretch between two
-  # higher ones is filled up, so that a fall down is not followed by one up. In the lake a pool narrower than 12 blocks
-  # falls away: the four-block grid of the ground could not hold it.
+  # higher ones is raised to them, so that a fall down is not followed by one up. In the lake a pool narrower than 12 blocks
+  # is left out: the terrain grid of 4 blocks builds no bank for it.
   sakuraStreamPool:
     dimensions: 2
     type: EXPRESSION
@@ -271,7 +272,7 @@ samplers:
             min(sakuraStreamReachAt(x, 0 - 1, z), sakuraStreamReachAt(x, 1, z))))))
 
   # Steps above the sea of the pool that the ground has to hold: the highest of a stretch and the two beside it, so that
-  # the banks still stand at the foot of a fall. One for each side of the land between two arms; 3 where the water is more
+  # the banks still stand at the foot of a fall. One value for each side of the land between two arms; 3 where the water is more
   # than 24 blocks away and it does not matter.
   sakuraStreamBeachPool:
     dimensions: 2
@@ -321,12 +322,12 @@ samplers:
     variables: *variables
     expression: if(sakuraStreamBeach(x, z) > 0, none, sea + poolStep * sakuraStreamPool(x, z))
 
-  sakuraStreamFall: # Height of the pool that falls into this column, `none` where nothing falls
+  sakuraStreamFall: # Height of the pool that falls into this column, its own height where nothing falls, `none` on dry land
     dimensions: 2
     type: EXPRESSION
     variables: *variables
     # The four neighbours are only asked where a pool can end: in the lake, between two stretches, beside the next system and
-    # where Seismic's Angle turns round.
+    # at the edge of the quarter that Seismic's Angle mirrors.
     expression: |
       if(sakuraStreamBeach(x, z) > 0, none,
         if((sakuraStreamRadius(x, z) > 38) && (|(sakuraStreamRadius(x, z) / 12) % 1 - 0.5| < 0.38)
@@ -336,7 +337,7 @@ samplers:
             max(sakuraStreamWater(x, z - 1), sakuraStreamWater(x, z + 1)))))
 
   # What stands at a place in the palettes: 0 air, 1 still water, 2 the lip of a fall, 3 falling water, 4 the bed,
-  # 5 land, 6 beach, 7 rock. As the number a list of eight equal materials wants, -1 to 1.
+  # 5 land, 6 beach, 7 rock. Scaled to -1..1, as a palette's list of eight equal materials takes it.
   sakuraStreamMaterial:
     dimensions: 3
     type: EXPRESSION

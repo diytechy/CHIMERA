@@ -42,6 +42,10 @@ Both structure formats are 🟢 **base** Terra (see the legend in
   available functions are documented upstream:
   <https://terra.polydev.org/config/documentation/terrascript/index.html>.
 
+**Water in a block's cell.** `setWaterlog()` does nothing: Terra keeps the value and never reads it. Write
+`waterlogged=true` into the block's own state where the cell held water, as `glow_lichen.tesf` does, or
+the block stands dry in the water. Coral and sea pickles are wet by default; lichen, bars and dripleaf aren't.
+
 TerraScript structures can call the noise samplers (`structure-function-check-noise-3d`), so a
 structure's placement check can share the same pack samplers documented in
 [math/README.md](../math/README.md). The structures themselves are not visualised through the

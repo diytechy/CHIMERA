@@ -29,5 +29,5 @@ features:
     - DEAD_BUSHES
   trees:
     - ACACIA_TREES_CAVERNS
-  entites:
+  entities:
     - BATS

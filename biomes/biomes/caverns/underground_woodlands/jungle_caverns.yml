@@ -28,5 +28,5 @@ features:
   landforms:
     - MOSSY_BOULDERS
     - SMALL_MOSSY_BOULDER_PATCHES
-  entites:
+  entities:
     - BATS

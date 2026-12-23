@@ -723,8 +723,12 @@ that until HomeHub WI-574. Its water now lies level, and this is the way to do i
    builds there.
 4. **Keep raised pools 28 blocks away from the biome's border.** The terrain blend reaches 32 blocks and pulls the ground
    down to the neighbour's. Nearer to the border the water stands at the sea's height, where every biome holds it.
-   `borderWithin` tests the distance with eight samples; `BiomeShapeLandmassDist2Center` does not tell it.
-5. **Keep caves away from the bed** (`carving` in `sakura_streams.yml`), or the water hangs over a hole.
+   Neither `BiomeShapeLandmassDist2Center` nor `dist2Coast` is a distance in blocks: `borderWithin` asks places around for
+   their landmass cell, and `sakuraStreamCoast` divides by how fast `dist2Coast` grows.
+5. **Give a pool a least length**, and let the ground ask the very same places as the water. Without that a pool one or two
+   blocks wide appears where a test like `borderWithin` flickers, and the terrain grid of 4 blocks builds no bank for it.
+   The streams are cut into stretches of 12 blocks (`sakuraStreamReachAt`).
+6. **Keep caves away from the bed** (`carving` in `sakura_streams.yml`), or the water hangs over a hole.
 
 `ocean.sampler` is the other way: it sets the height of a biome's sea per column. It suits one body of water per biome.
 
@@ -735,6 +739,10 @@ steps. Run it for the biome after a change to its water or ground.
 (Seismic's `atan2`), so arms drawn with it are cut along that diagonal. And write a
 division by a root with `sqrt(b)`, not `b^0.5`: Java Terra works out `a / b^0.5` with a quick approximation that is off by
 up to 0.2 %, and the Rust generator does not.
+
+**Speed.** A pack sampler in Java Terra remembers only the last place it was asked for. Where many columns ask the same few
+places, put `type: CACHE` around it (without `exp`, a key the Rust generator does not know); in this biome that and asking
+fewer places brought the cost of the terrain from 1.5 times that of the old streams to about 1.1 times.
 
 ---
 

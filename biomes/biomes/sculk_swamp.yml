@@ -14,6 +14,7 @@ colors:
 
 # No palette with water in it on the ground: it would lay a skin of water over the hills. All water of the swamp is the
 # sea's, at the sea's height; SWAMP_WATER_POOLS adds small pools at that height only.
+# (The one exception is a building: the inside of a water elevator.)
 palette:
   - SCULK_GRASS: 319
   - RIVER_BANK: 60

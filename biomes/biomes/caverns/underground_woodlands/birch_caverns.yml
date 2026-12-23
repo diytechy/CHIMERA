@@ -21,5 +21,5 @@ features:
     - BIRCH_BUSHES
   trees:
     - BIRCH_TREES_MODERATE_CAVERNS
-  entites:
+  entities:
     - BATS

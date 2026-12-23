@@ -1,5 +1,5 @@
-setWaterlog(true);
-str blockID = "minecraft:glow_lichen[";
+bool wet = getBlock(0, 0, 0) == "minecraft:water";
+str blockID = "minecraft:glow_lichen[waterlogged=" + wet + ",";
 if (structure(0, 1, 0, "is_rock", "NONE")) blockID = blockID + "up=true,";
 else blockID = blockID + "up=false,";
 if (structure(0, -1, 0, "is_rock", "NONE")) blockID = blockID + "down=true,";
@@ -12,4 +12,4 @@ if (structure(0, 0, 1, "is_rock", "NONE")) blockID = blockID + "south=true,";
 else blockID = blockID + "south=false,";
 if (structure(-1, 0, 0, "is_rock", "NONE")) blockID = blockID + "west=true]";
 else blockID = blockID + "west=false]";
-if (blockID != "minecraft:glow_lichen[up=false,down=false,north=false,east=false,south=false,west=false]") block(0, 0, 0, blockID, false);
+if (blockID != "minecraft:glow_lichen[waterlogged=" + wet + ",up=false,down=false,north=false,east=false,south=false,west=false]") block(0, 0, 0, blockID, false);

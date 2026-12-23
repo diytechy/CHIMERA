@@ -25,5 +25,5 @@ features:
     - FERNS
   trees:
     - SAKURA_TREES_CAVERNS
-  entites:
+  entities:
     - BATS

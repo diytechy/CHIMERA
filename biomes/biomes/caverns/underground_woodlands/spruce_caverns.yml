@@ -23,7 +23,7 @@ features:
     - MOSS_CARPET
   trees:
     - SPRUCE_TREES_DENSE_CAVERNS
-  entites:
+  entities:
     - BATS
     
 tags:

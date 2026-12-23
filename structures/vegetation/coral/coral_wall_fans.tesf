@@ -1,4 +1,3 @@
-setWaterlog(true);
 // Use random number to pick which coral to use
 num coralRand = randomInt(5);
 
@@ -21,10 +20,10 @@ bool diown = false;
 
 num age = randomInt(3);
 
-if (structure(1, 0, 0, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=west]", true);
+if (structure(1, 0, 0, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=west,waterlogged=true]", true);
 
-if (structure(-1, 0, 0, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=east]", true);
+if (structure(-1, 0, 0, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=east,waterlogged=true]", true);
 
-if (structure(0, 0, 1, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=north]", true);
+if (structure(0, 0, 1, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=north,waterlogged=true]", true);
 
-if (structure(0, 0, -1, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=south]", true);
+if (structure(0, 0, -1, "is_coral_placeable", "NONE")) block(0, 0, 0, setBlock + "[facing=south,waterlogged=true]", true);

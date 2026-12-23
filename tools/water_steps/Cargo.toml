@@ -1,0 +1,13 @@
+[package]
+name = "waterscan"
+version = "0.1.0"
+edition = "2021"
+description = "Makes land with the Rust generator and writes down where its open water stands (see README.md)"
+
+# The generator lives in the MinecraftKeeper repository, checked out next to this one.
+[dependencies]
+chimera = { path = "../../../MinecraftKeeper/lab/rustgen/chimera" }
+
+[profile.release]
+opt-level = 3
+debug = 0

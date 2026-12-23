@@ -6,7 +6,7 @@ extends:
 #- CARVING_LAND
 - BASE
 - EQ_BAMBOO_BASIN
-riverSampler: $biomes/rearth/base/eq_sakura_streams.yml:terrain.sampler.samplers.riverMask
+riverSampler: $biomes/rearth/base/eq_bamboo_basin.yml:terrain.sampler.samplers.riverMask
 palette:
 - LOW_MOUNTAIN_RIVER: 319
 - << meta.yml:palette-bottom

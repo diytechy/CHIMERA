@@ -1,0 +1,193 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# The streams of SAKURA_STREAMS (HomeHub WI-574): where the water lies, how high, and how far away it is.
+#
+# A stream system fills one cell of `streamCell`: a lake in the middle and five arms that wind outwards. The water lies
+# level in pools, and falls 5 blocks from one pool to the next. How high a pool stands hangs only on how deep the place
+# lies inside the biome, so all arms and all neighbouring systems agree. The lowest pool is the sea.
+#
+# Who does what:
+#   palettes/rearth/mountain_rivers*.yml   put air, water, falling water and the bed at exact heights
+#   EQ_SAKURA_STREAMS                      only keeps the ground above the water, so that the banks hold it
+# ──────────────────────────────────────────────────────────────────────────────
+
+variables: &variables
+  cell: $customization.yml:biomeSpread.cellDistance
+  arm: 1.2566370614   # a fifth of a turn: the angle from one arm to the next
+  sea: $meta.yml:ocean-level
+  none: $meta.yml:bottom-y
+  poolStep: 5         # height of a fall. The palettes carve at most 16 blocks, so stay at or below 8
+
+streamCell: &streamCell
+  dimensions: 2
+  type: CELLULAR
+  frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
+  jitter: ${customization.yml:biomeSpread.cellJitter}
+  distance: Euclidean
+
+# 0 where every place `reach` blocks away belongs to the same landmass cell, so to the same biome, and no river, coast or
+# spot is nearer than that; more than 0 elsewhere.
+borderWithin: &borderWithin
+  dimensions: 2
+  type: EXPRESSION
+  expression: |
+    if(normDistIntoBiomeRelief(x, z) * 50 < min(reach, 49.9), 1,
+      |BiomeShapeLandmassValue(x + reach, z) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x - reach, z) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x, z + reach) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x, z - reach) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x + reach * 0.7, z + reach * 0.7) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x + reach * 0.7, z - reach * 0.7) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x - reach * 0.7, z + reach * 0.7) - BiomeShapeLandmassValue(x, z)|
+      + |BiomeShapeLandmassValue(x - reach * 0.7, z - reach * 0.7) - BiomeShapeLandmassValue(x, z)|)
+
+samplers:
+  sakuraStreamRadius: # Blocks from the middle of the stream system
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: (distance(x, z) + 1) * cell
+    samplers:
+      distance: *streamCell
+
+  sakuraStreamAngle: # Direction from the middle of the stream system
+    <<: *streamCell
+    return: Angle
+
+  sakuraStreamTurn: # Angle from the start of an arm, 0 to `arm`; the arms wind as they run outwards
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      (|first(x, z) * 3| + wind((sakuraStreamRadius(x, z) / cell - 1) * 300, 0) * 0.27 - sakuraStreamAngle(x, z) + 4 * arm) % arm
+    samplers:
+      first:
+        <<: *streamCell
+        return: CellValue
+      wind: &wind
+        dimensions: 2
+        type: OPEN_SIMPLEX_2S
+        frequency: 0.014
+
+  sakuraStreamWidth: # Angle that the water of an arm takes; more than `arm` in the lake
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      (0.085 - wind((sakuraStreamRadius(x, z) / cell - 1) * 400, x / 300 + z / 200) * 0.02)
+      / max(0.01, lerp(sakuraStreamRadius(x, z) / cell - 1, -0.98, -0.4, -0.2, 3.5))
+    functions: $math/functions/interpolation.yml:functions
+    samplers:
+      wind: *wind
+
+  sakuraStreamBeach: # Blocks to the water on the gentle, sandy side of an arm; 0 or less in the water
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: (sakuraStreamTurn(x, z) - sakuraStreamWidth(x, z)) * sakuraStreamRadius(x, z)
+
+  sakuraStreamCliff: # Blocks to the water on the steep, rocky side of the next arm
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: (arm - sakuraStreamTurn(x, z)) * sakuraStreamRadius(x, z)
+
+  sakuraStreamAcross: # Angle from here to the middle of the nearest arm, 0 in the lake: a pool is as high on both its shores
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      lerp(sakuraStreamRadius(x, z), 35, 0, 60, 1)
+      * (sakuraStreamTurn(x, z) - min(sakuraStreamWidth(x, z), 0.4) / 2 - if(sakuraStreamCliff(x, z) < sakuraStreamBeach(x, z), arm, 0))
+    functions: $math/functions/interpolation.yml:functions
+
+  # Steps above the sea of the water at a place, 0 to 3. The falls lie 28, 40 and 52 blocks inside the biome. Nearer to the
+  # border than 28 blocks the terrain blend would let the water of a raised pool out.
+  sakuraStreamPool:
+    dimensions: 2
+    type: EXPRESSION
+    expression: &atArm |
+      pool(x + sakuraStreamRadius(x, z) * (cos(sakuraStreamAngle(x, z) + sakuraStreamAcross(x, z)) - cos(sakuraStreamAngle(x, z))),
+        z + sakuraStreamRadius(x, z) * (sin(sakuraStreamAngle(x, z) + sakuraStreamAcross(x, z)) - sin(sakuraStreamAngle(x, z))))
+    samplers:
+      pool:
+        dimensions: 2
+        type: EXPRESSION
+        expression: &poolOf if(border1(x, z) > 0, 0, if(border2(x, z) > 0, 1, if(border3(x, z) > 0, 2, 3)))
+        samplers:
+          border1:
+            <<: *borderWithin
+            variables:
+              reach: 28
+          border2:
+            <<: *borderWithin
+            variables:
+              reach: 40
+          border3:
+            <<: *borderWithin
+            variables:
+              reach: 52
+
+  # The same with every fall 8 blocks further out: the ground at the foot of a fall must still hold the pool above it.
+  sakuraStreamPoolAbove:
+    dimensions: 2
+    type: EXPRESSION
+    expression: *atArm
+    samplers:
+      pool:
+        dimensions: 2
+        type: EXPRESSION
+        expression: *poolOf
+        samplers:
+          border1:
+            <<: *borderWithin
+            variables:
+              reach: 20
+          border2:
+            <<: *borderWithin
+            variables:
+              reach: 32
+          border3:
+            <<: *borderWithin
+            variables:
+              reach: 44
+
+  sakuraStreamDepth: # Blocks of water: 2 at the shore, 4 in the lake
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      2 + min(2, floor(0.25 * max(0, min(-sakuraStreamBeach(x, z),
+        if(sakuraStreamWidth(x, z) > arm, 99, sakuraStreamTurn(x, z) * sakuraStreamRadius(x, z))))))
+
+  sakuraStreamWater: # Height of the highest block of still water, `none` on dry land
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: if(sakuraStreamBeach(x, z) > 0, none, sea + poolStep * sakuraStreamPool(x, z))
+
+  sakuraStreamFall: # Height of the pool that falls into this column, `none` where nothing falls
+    dimensions: 2
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      if(sakuraStreamBeach(x, z) > 0, none,
+        max(max(sakuraStreamWater(x - 1, z), sakuraStreamWater(x + 1, z)), max(sakuraStreamWater(x, z - 1), sakuraStreamWater(x, z + 1))))
+
+  # What stands at a place in the palettes: 0 air, 1 still water, 2 the lip of a fall, 3 falling water, 4 the bed,
+  # 5 land, 6 beach, 7 rock. As the number a list of eight equal materials wants, -1 to 1.
+  sakuraStreamMaterial:
+    dimensions: 3
+    type: EXPRESSION
+    variables: *variables
+    expression: |
+      (if(sakuraStreamBeach(x, z) > 0,
+        if(sakuraStreamBeach(x, z) < 5 + 3 * patch(x, z), 6, 5),
+        if(y > sakuraStreamWater(x, z),
+          if(y > sakuraStreamFall(x, z), 0, if(y > sakuraStreamFall(x, z) - 1, 2, 3)),
+          if(y > sakuraStreamWater(x, z) - sakuraStreamDepth(x, z), 1,
+            if(y > sakuraStreamWater(x, z) - sakuraStreamDepth(x, z) - 1, 4, 7)))) + 0.5) / 4 - 1
+    samplers:
+      patch:
+        dimensions: 2
+        type: OPEN_SIMPLEX_2S
+        frequency: 0.05

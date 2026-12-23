@@ -1,0 +1,12 @@
+id: SNOW_ON_SAND
+type: PALETTE
+
+# For snow on dunes. A crest one block wide counts as flat ground and shows its layers from the side, so there is sand
+# under the snow, as deep as the highest open side measured (9 blocks).
+layers:
+  - materials: minecraft:snow_block
+    layers: 2
+  - materials: minecraft:sand
+    layers: 8
+  - materials: minecraft:stone
+    layers: 1

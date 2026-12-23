@@ -6,6 +6,18 @@ extends:
 - CARVING_LAND
 - BASE
 - EQ_SAKURA_STREAMS
+# The caves of CARVING_LAND, but none within 12 blocks below a stream or 8 beside it: one would let the water out.
+carving:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    variables:
+      sea: $meta.yml:ocean-level
+      poolStep: $math/samplers/sakura_streams.yml:variables.poolStep
+    expression: |
+      if((y > sea - 12) && (sakuraStreamShore(x, z) < 8) && (y > sea - 12 + poolStep * sakuraStreamPoolGround(x, z)), -1, caves(x, y, z))
+    samplers:
+      caves: $biomes/abstract/carving/carving_land.yml:carving.sampler
 colors:
   foliage: 16758725
   grass: 11983713

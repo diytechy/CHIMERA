@@ -29,9 +29,8 @@ terrain:
             max(
               foot + herp(normDistIntoBiome(x, z), 0.05, 0, 0.6, height)
                 + surfaceVariation(x, z) * variation * min(1, normDistIntoBiome(x, z) * 3),
-              poolStep * sakuraStreamPoolAbove(x, z) + 2.5
-                - 0.5 * max(0, min(sakuraStreamBeach(x, z), sakuraStreamCliff(x, z)) - 8)),
-            poolStep * sakuraStreamPoolAbove(x, z) + 1.5
+              poolStep * sakuraStreamPoolGround(x, z) + 2.5 - 0.5 * max(0, sakuraStreamShore(x, z) - 8)),
+            poolStep * sakuraStreamPoolGround(x, z) + 1.5
               + max(0, min(
                 0.3 * sakuraStreamBeach(x, z) + 0.4 * max(0, sakuraStreamBeach(x, z) - 8),
                 1.6 * sakuraStreamCliff(x, z))))

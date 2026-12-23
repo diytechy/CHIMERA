@@ -91,8 +91,8 @@ legacy-terrain-base-y-level: 80
 terrain-blend-distance: 8
 # How far the ground of two biomes is blended where they meet, in steps of 4 blocks to each side: 8 = 32 blocks.
 # The land and ocean biomes take it through terrain.blend in biomes/abstract/base.yml, BASE_HYDRAXIA.yml, secluded_valley.yml
-# and pillow_plains_inner.yml. It stands per biome because the Rust generator (Bedrock worlds) ignores
-# blend.terrain.defaults in pack.yml, and without a value blends 12 blocks (WI-558).
+# and pillow_plains_inner.yml. It stands per biome because the Rust generator (Bedrock worlds) ignored
+# blend.terrain.defaults in pack.yml until 2026-12-22 (WI-576). Now it reads them, as Java Terra does.
 # Rivers, caves, sinkholes, ARID_ARBORETUM, MARINE_MONOLITHS, LAVA_FIELDS and TEMPERATE_SEA_ARCHES keep their own.
 # Leave the step at 4: at 8 the slopes come out ribbed.
 

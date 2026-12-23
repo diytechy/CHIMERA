@@ -16,11 +16,22 @@ particles:
   probability: 0.0005
 
 palette:
-  - ICE_CAVES: $meta.yml:top-y
-  - ICE_CAVES_DEEPSLATE: $meta.yml:deepslate-top
+  - ICE_CAVES_BANDS: $meta.yml:top-y
+  - ICE_CAVES_BANDS_DEEPSLATE: $meta.yml:deepslate-top
   - << meta.yml:palette-bedrock
 
 features:
+  # DEPOSITS_DEFAULT's list without the three Bedrock 26.70 tags ice caves out
+  # of (no_glow_lichen, no_dirt, no_granite; Java 26.4's ice caves place no
+  # glow lichen, dirt or granite either): LIGHT_EMITTING_DEPOSITS is where these
+  # caves' glow lichen came from. Keep in step with DEPOSITS_DEFAULT.
+  deposits:
+    - ANDESITE_DEPOSITS
+    - DIORITE_DEPOSITS
+    - GRAVEL_DEPOSITS
+    - TUFF_DEPOSITS
+    - UNDERGROUND_MAGMA_BLOCK_DEPOSITS
+    - SULFUR_DEPOSITS
   landforms:
     - ICE_CAVE_STALACTITES
     - ICE_CAVE_STALAGMITES

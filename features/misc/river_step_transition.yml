@@ -1,3 +1,9 @@
+# The thin water (level 7) that leads from a river's lower water up to the higher one, two blocks wide.
+# It has to come AFTER the water plants: kelp and tall seagrass take any water for full water, so they would grow up
+# through the lip. Such a plant holds a full block of water, and when somebody breaks it the edge of the river moves.
+# River biomes therefore list it in the stage `sculk` (right after `underwater-flora`; no river biome uses that stage for
+# anything else) and not beside RIVER_SOULSAND in `processors`, which comes before the plants. CHILLY_CREEK_RIVER and
+# FROSTBITE_RIVERS have both in `postprocessors`, which is after the plants too. It only fills air.
 id: RIVER_STEP_TRANSITION
 type: FEATURE
 

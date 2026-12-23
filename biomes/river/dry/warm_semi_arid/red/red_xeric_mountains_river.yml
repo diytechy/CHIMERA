@@ -25,6 +25,7 @@ features:
   - DEAD_TREES_SPARSE
   processors:
   - RIVER_SOULSAND
+  sculk:
   - RIVER_STEP_TRANSITION
   river-decoration:
   - COVE_GLOW_LICHEN

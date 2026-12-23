@@ -1,4 +1,3 @@
-setWaterlog(false);
 str blockID = "minecraft:vine[";
 bool isUp = false;
 

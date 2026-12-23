@@ -1,4 +1,3 @@
-setWaterlog(false);
 // Choose amethyst crystal size
 num crystalSize = randomInt(4);
 str blockID = "minecraft:stone";

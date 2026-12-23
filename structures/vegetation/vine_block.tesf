@@ -1,5 +1,3 @@
-setWaterlog(false);
-
 bool north = structure(0, 0, -1, "is_log", "NONE");
 
 bool south = structure(0, 0, 1, "is_log", "NONE");

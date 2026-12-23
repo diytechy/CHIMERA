@@ -1,4 +1,3 @@
-setWaterlog(true);
 str blockID = getBlock(0, 0, 0);
 num height = randomInt(3);
 num facing = randomInt(4);

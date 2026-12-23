@@ -12,18 +12,13 @@ colors:
   water-fog: 0x171921
   sky: 0x1c2742
 
+# No palette with water in it on the ground: it would lay a skin of water over the hills. All water of the swamp is the
+# sea's, at the sea's height; SWAMP_WATER_POOLS adds small pools at that height only.
+# (The one exception is a building: the inside of a water elevator.)
 palette:
-  - SCULK_SWAMP: 319
+  - SCULK_GRASS: 319
   - RIVER_BANK: 60
   - << palettes/rock_layers.yml:palette
-
-slant:
-  - threshold: 0.6
-    palette:
-      - SCULK_GRASS: 319
-      - << palettes/rock_layers.yml:palette
-
-slant-depth: 1
 
 features:
   preprocessors:

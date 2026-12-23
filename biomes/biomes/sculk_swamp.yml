@@ -12,8 +12,8 @@ colors:
   water-fog: 0x171921
   sky: 0x1c2742
 
-# No palette with water in it on the ground: it would lay a skin of water over the hills. The water of the swamp is the
-# sea's, at one height, and the small level pools of SWAMP_WATER_POOLS.
+# No palette with water in it on the ground: it would lay a skin of water over the hills. All water of the swamp is the
+# sea's, at the sea's height; SWAMP_WATER_POOLS adds small pools at that height only.
 palette:
   - SCULK_GRASS: 319
   - RIVER_BANK: 60

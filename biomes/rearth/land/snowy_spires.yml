@@ -3,7 +3,6 @@ type: BIOME
 vanilla: minecraft:snowy_taiga
 color: $biomes/colors.yml:FROZEN_ARCHIPELAGO
 extends:
-- LANDMARK_BLEND
 - EQ_PILLARS
 # - CARVING_LAND
 - BASE
@@ -42,3 +41,10 @@ features:
   - COLD_EVERGREEN_TREES
   postprocessors:
   - TREE_SNOW
+
+# Its own blend, 12 blocks. EQ_PILLARS stays between -1.75 and 3, while a neighbour's equation counts in blocks, about -40 beside the top of
+# a pillar: a tenth of the neighbour in the blend cuts the pillar down. With 32 blocks they had lost a quarter of their height (HomeHub WI-598).
+terrain:
+  blend:
+    distance: 3
+    step: 4

@@ -6,10 +6,6 @@ vars: &variables
   base: 48
 
 terrain:
-  blend:
-    # This equation falls by 1 over about 24 blocks of height, that of nearly every other biome by 1 a block. In the blend a neighbour
-    # would count 24 times as much and flatten the drifts far into the biome. The weight puts them level.
-    weight: 24
   sampler:
     type: EXPRESSION
     dimensions: 3

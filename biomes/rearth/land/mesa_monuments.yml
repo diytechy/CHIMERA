@@ -3,7 +3,6 @@ type: BIOME
 vanilla: minecraft:wooded_badlands
 color: $biomes/colors.yml:DESERT_MESA
 extends:
-- LANDMARK_BLEND
 - EQ_PILLARS
 - COLOR_XERIC
 #- CARVING_LAND
@@ -26,3 +25,10 @@ features:
   landforms:
   - GRANITE_BOULDERS
   - SMALL_GRANITE_BOULDER_PATCHES
+
+# Its own blend, 12 blocks. EQ_PILLARS stays between -1.75 and 3, while a neighbour's equation counts in blocks, about -40 beside the top of
+# a pillar: a tenth of the neighbour in the blend cuts the pillar down. With 32 blocks they had lost a quarter of their height (HomeHub WI-598).
+terrain:
+  blend:
+    distance: 3
+    step: 4

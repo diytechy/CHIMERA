@@ -16,7 +16,7 @@ locator:
         max: ${meta.yml:top-y}
       pattern:
         type: MATCH_SET
-        blocks: $features/vegetation/meta.yml:sculk-plantable-blocks
+        blocks: $features/plantable/plantable.yml:sculk-plantable-blocks
         offset: 0
     # Check if the block is exposed to air
     - type: OR

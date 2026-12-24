@@ -1,0 +1,55 @@
+id: SNOW_LAYERS_SCULK_SWAMP
+type: FEATURE
+
+# Patches of thin snow on the grass and mud of SCULK_SWAMP. The colder the place, the more: much at the side of the snowy
+# neighbours, none where the swamp meets the boreal SWAMP. Sculk stays bare.
+distributor:
+  type: SAMPLER
+  sampler:
+    dimensions: 2
+    type: EXPRESSION
+    variables:
+      warm: -0.3  # no snow from this temperature up
+      cold: -0.6  # full patches from this temperature down
+      most: 0.85  # the share of the ground covered in the middle of a full patch
+    expression: |
+      grain(x, z) - most * min(1, max(0, (warm - temperature(x, z)) / (warm - cold))) * min(1, max(0, patch(x, z) * 2 + 0.9))
+    samplers:
+      grain:
+        dimensions: 2
+        type: POSITIVE_WHITE_NOISE
+        salt: 7544
+      patch:
+        dimensions: 2
+        type: FBM
+        octaves: 2
+        salt: 2217
+        sampler:
+          type: OPEN_SIMPLEX_2
+          frequency: 0.04
+  threshold: 0
+
+locator:
+  type: AND
+  locators:
+    - type: SURFACE
+      range: &range
+        min: $meta.yml:ocean-level
+        max: $meta.yml:top-y
+    - type: PATTERN
+      range: *range
+      pattern:
+        type: MATCH_SET
+        blocks: $features/plantable/snow_plantable.yml:single-plantable-blocks
+        offset: -1
+    - type: PATTERN
+      range: *range
+      pattern:
+        type: MATCH
+        block: minecraft:air
+        offset: 0
+
+structures:
+  distribution:
+    type: CONSTANT
+  structures: snow_layers_single

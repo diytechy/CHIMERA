@@ -15,9 +15,11 @@ locator:
   type: AND
   locators:
     - type: PATTERN
+      # Only at the sea's own height, where a pool is one more arm of the swamp. Up to 2026-12-22 the range went to 319 and
+      # put a puddle on every flat step of the hills (HomeHub WI-575).
       range: &range
-        min: 62
-        max: 319
+        min: $meta.yml:ocean-level
+        max: ${meta.yml:ocean-level} + 1
       pattern:
         type: AND
         patterns:

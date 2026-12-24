@@ -131,7 +131,8 @@ These biomes use `BiomeShapeSealevelElevation` in their terrain equation, which 
 
 | Biome | Equation |
 |---|---|
-| SWAMP, SCULK_SWAMP, MUSKEG | EQ_SWAMP |
+| SWAMP, MUSKEG | EQ_SWAMP |
+| SCULK_SWAMP | EQ_SCULK_SWAMP (floors one block under the sea, hummocks in steps) |
 | LAVENDER_FIELDS, FROSTCOATED_BOG | EQ_BOG |
 | LAVA_FIELDS (formerly BLACK_DESERT_BOG) | EQ_BARRIER_BOG |
 | TROPICAL_FLOODPLAIN | EQ_MANGROVE_SWAMP |

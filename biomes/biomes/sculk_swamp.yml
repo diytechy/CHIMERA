@@ -1,6 +1,6 @@
 id: SCULK_SWAMP
 type: BIOME
-extends: [ EQ_SWAMP, BASE, HYDRAXIA_ORES_DIAMOND ]
+extends: [ EQ_SCULK_SWAMP, BASE, HYDRAXIA_ORES_DIAMOND ]
 
 vanilla: minecraft:deep_dark
 
@@ -12,18 +12,18 @@ colors:
   water-fog: 0x171921
   sky: 0x1c2742
 
+# Plates of ice on the ponds, as in Hydraxia, whose biomes all had this sea.
+ocean:
+  palette: FROZEN_OCEAN
+
+# No palette with water in it on the ground: it would lay a skin of water over the hills. All water of the swamp is the
+# sea's, at the sea's height; SWAMP_WATER_POOLS adds small pools at that height only.
+# (The one exception is a building: the inside of a water elevator.)
 palette:
-  - SCULK_SWAMP: 319
-  - RIVER_BANK: 60
+  - SCULK_GRASS: 319
+  - SCULK_SWAMP_BED: 61
+  - RIVER_BANK: 59
   - << palettes/rock_layers.yml:palette
-
-slant:
-  - threshold: 0.6
-    palette:
-      - SCULK_GRASS: 319
-      - << palettes/rock_layers.yml:palette
-
-slant-depth: 1
 
 features:
   preprocessors:
@@ -47,7 +47,7 @@ features:
     - DEAD_SWAMP_TREES
     - DEAD_TREES_LARGE
   snow:
-    - SNOW_LAYERS_SINGLE_SPARSE
+    - SNOW_LAYERS_SCULK_SWAMP
     - TREE_SNOW
 
 tags:

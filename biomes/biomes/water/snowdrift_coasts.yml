@@ -1,6 +1,6 @@
 id: SNOWDRIFT_COASTS
 type: BIOME
-extends: [ BASE_HYDRAXIA, EQ_SNOWDRIFT_COASTS, DEPOSITS_RIVER ]
+extends: [ LANDMARK_BLEND, BASE_HYDRAXIA, EQ_SNOWDRIFT_COASTS, DEPOSITS_RIVER ]
 
 vanilla: minecraft:snowy_beach
 
@@ -25,10 +25,3 @@ features:
 tags:
   - SPECIAL_CAVES
   - LAND_CAVES
-
-# Its own blend, 12 blocks. This equation falls by 1 over 10 to 25 blocks of height, that of nearly every other biome by 1 a block, so in
-# the blend a neighbour counts many times as much: with 32 blocks the drifts had lost half of their height (HomeHub WI-598).
-terrain:
-  blend:
-    distance: 3
-    step: 4

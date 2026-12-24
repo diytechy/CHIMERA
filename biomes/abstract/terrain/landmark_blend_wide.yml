@@ -1,0 +1,11 @@
+id: LANDMARK_BLEND_WIDE
+type: BIOME
+abstract: true
+
+# For spikes and rock towers whose equation counts in blocks, like its neighbours': the blend only lowers them, so a little less of it
+# is enough (HomeHub WI-598). Put it first in `extends`, as LANDMARK_BLEND.
+
+terrain:
+  blend:
+    distance: $customization.yml:terrain-blend-distance-landmarks-wide
+    step: 4

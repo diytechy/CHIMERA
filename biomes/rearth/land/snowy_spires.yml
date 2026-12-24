@@ -3,6 +3,7 @@ type: BIOME
 vanilla: minecraft:snowy_taiga
 color: $biomes/colors.yml:FROZEN_ARCHIPELAGO
 extends:
+- LANDMARK_BLEND
 - EQ_PILLARS
 # - CARVING_LAND
 - BASE

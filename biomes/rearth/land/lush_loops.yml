@@ -1,6 +1,7 @@
 id: LUSH_LOOPS
 type: BIOME
 extends:
+- LANDMARK_BLEND
 - CARVING_LAND
 - BASE
 - EQ_LUSH_LOOPS

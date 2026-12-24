@@ -1,6 +1,6 @@
 id: ARCTIC_ARCHES
 type: BIOME
-extends: [ FROZEN_OCEAN, BASE , EQ_FROZEN_ARCH_OCEAN]
+extends: [ LANDMARK_BLEND, FROZEN_OCEAN, BASE , EQ_FROZEN_ARCH_OCEAN]
 #Rivers prevent shipwreck generation, which appears strange planted on the arches.
 vanilla: minecraft:frozen_river
 

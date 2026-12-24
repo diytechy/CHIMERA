@@ -1,6 +1,6 @@
 id: STONEGATE_SEAS
 type: BIOME
-extends: [ BASE , EQ_ARCH_OCEAN]
+extends: [ LANDMARK_BLEND, BASE , EQ_ARCH_OCEAN]
 #Rivers prevent shipwreck generation, which appears strange planted on the arches.
 vanilla: minecraft:river
 color: $biomes/colors.yml:SANDSTONE_ARCHIPELAGO

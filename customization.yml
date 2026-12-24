@@ -93,8 +93,14 @@ terrain-blend-distance: 8
 # The land and ocean biomes take it through terrain.blend in biomes/abstract/base.yml, BASE_HYDRAXIA.yml, secluded_valley.yml
 # and pillow_plains_inner.yml. It stands per biome because the Rust generator (Bedrock worlds) ignored
 # blend.terrain.defaults in pack.yml until 2026-12-22 (WI-576). Now it reads them, as Java Terra does.
-# Rivers, caves, sinkholes, ARID_ARBORETUM, MARINE_MONOLITHS, LAVA_FIELDS and TEMPERATE_SEA_ARCHES keep their own.
+# Rivers, caves, sinkholes, ARID_ARBORETUM, MARINE_MONOLITHS, LAVA_FIELDS and TEMPERATE_SEA_ARCHES keep their own, and the landmark
+# biomes have the next value.
 # Leave the step at 4: at 8 the slopes come out ribbed.
+
+terrain-blend-distance-landmarks: 5
+# The same for the biomes that live from their spires, arches, spikes and pillars: 5 = 20 blocks (biomes/abstract/terrain/landmark_blend.yml).
+# The blend averages a biome with its neighbours, so it lowers whatever stands nearer to the border than this. With 32 blocks they had lost
+# between a tenth and half of the height of their summits (HomeHub WI-598). Lower = taller near the border, and steeper borders there.
 
 terrain-base-biome-shift: 0.9
 # Used to shift river elevation down to stay compatible with biome elevation shifting.

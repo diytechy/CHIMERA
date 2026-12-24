@@ -1,6 +1,6 @@
 id: DESERT_SPIKES_GOLD
 type: BIOME
-extends: DESERT_SPIKES
+extends: [ LANDMARK_BLEND, DESERT_SPIKES ]
 color: $biomes/colors.yml:DESERT_SPIKES_GOLD
 
 tags:

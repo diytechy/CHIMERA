@@ -3,6 +3,7 @@ type: BIOME
 vanilla: minecraft:wooded_badlands
 color: $biomes/colors.yml:DESERT_MESA
 extends:
+- LANDMARK_BLEND
 - EQ_PILLARS
 - COLOR_XERIC
 #- CARVING_LAND

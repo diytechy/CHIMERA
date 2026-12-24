@@ -1,0 +1,12 @@
+id: LANDMARK_BLEND
+type: BIOME
+abstract: true
+
+# For biomes that live from what stands up in them: spires, arches, spikes, pillars. Their ground blends with the neighbours' over a
+# shorter way than other land does, so that a summit near the border keeps its height (HomeHub WI-598).
+# Put it first in `extends`: BASE and BASE_HYDRAXIA hold the wider blend, and the first parent wins.
+
+terrain:
+  blend:
+    distance: $customization.yml:terrain-blend-distance-landmarks
+    step: 4

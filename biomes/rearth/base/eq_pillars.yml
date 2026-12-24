@@ -8,10 +8,10 @@ vars: &variables
   pillarHeight: 40
 
 terrain:
-  #blend:
-  #  distance: 3     # 0 = disabled (sharp edges)
-  #  step: 1
-  #  weight: 1.0
+  blend:
+    # The equation is kept between -3.5 and 3, while a neighbour's counts in blocks, down to -40 beside the top of a pillar. A tenth of
+    # that in the blend cut the pillar down. With this weight it takes about a third.
+    weight: 6
   sampler:
     dimensions: 3
     type: EXPRESSION

@@ -1,7 +1,8 @@
 id: LARGE_OAK_LEAF_VINES_UNDERGROUND
 type: FEATURE
 
-# Adds 'webs' of leaf blocks to surface blocks
+# Adds 'webs' of leaf blocks to surface blocks, in patches with bare stone between them. None grows beside a block of an
+# ancient city: the city should be seen at first sight, with the green on the cave around it.
 
 distributor:
   type: "YES"
@@ -34,15 +35,44 @@ locator:
             patterns:
               - type: MATCH_SOLID
                 offset: 1
-    # Use noise to create 'webbed' effect
+    # Keep off the blocks of an ancient city: none on the four sides, above or below
+    - type: ADJACENT_PATTERN
+      range: *range
+      match-all: true
+      pattern:
+        type: NOT
+        pattern:
+          type: MATCH_SET
+          blocks: &city $features/vegetation/meta.yml:ancient-city-blocks
+          offset: 0
+    - type: PATTERN
+      range: *range
+      pattern:
+        type: NOT
+        pattern:
+          type: OR
+          patterns:
+            - type: MATCH_SET
+              blocks: *city
+              offset: 1
+            - type: MATCH_SET
+              blocks: *city
+              offset: -1
+    # Use noise to create 'webbed' effect, and a wider noise for the patches
     - type: SAMPLER_3D
       sampler:
         dimensions: 3
         type: EXPRESSION
         variables:
           threshold: 0.5
-        expression: if(noise(x,y,z) > threshold, 1, -1)
+          cover: 0.15 # patches: the higher, the fewer (-1 = everywhere)
+        expression: if(noise(x,y,z) > threshold && patches(x,y,z) > cover, 1, -1)
         samplers:
+          patches:
+            dimensions: 3
+            type: OPEN_SIMPLEX_2
+            frequency: 0.03
+            salt: 6173
           noise:
             # Warped distance2div produces a web effect
             dimensions: 3

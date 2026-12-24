@@ -186,3 +186,35 @@ tree-blocks:
   - minecraft:mushroom_stem
   - minecraft:red_mushroom_block
   - minecraft:brown_mushroom_block
+
+# What the game builds an ancient city of, without what a cave has of its own (deepslate, basalt, soul sand). In a chunk the
+# city stands before the features grow, on Java as in the Rust generator, so a feature can keep off it.
+ancient-city-blocks:
+  - minecraft:deepslate_bricks
+  - minecraft:deepslate_brick_stairs
+  - minecraft:deepslate_brick_slab
+  - minecraft:deepslate_brick_wall
+  - minecraft:cracked_deepslate_bricks
+  - minecraft:deepslate_tiles
+  - minecraft:deepslate_tile_stairs
+  - minecraft:deepslate_tile_slab
+  - minecraft:deepslate_tile_wall
+  - minecraft:cracked_deepslate_tiles
+  - minecraft:polished_deepslate
+  - minecraft:polished_deepslate_stairs
+  - minecraft:polished_deepslate_slab
+  - minecraft:polished_deepslate_wall
+  - minecraft:cobbled_deepslate
+  - minecraft:cobbled_deepslate_stairs
+  - minecraft:cobbled_deepslate_slab
+  - minecraft:cobbled_deepslate_wall
+  - minecraft:chiseled_deepslate
+  - minecraft:reinforced_deepslate
+  - minecraft:polished_basalt
+  - minecraft:gray_wool
+  - minecraft:light_blue_wool
+  - minecraft:cyan_wool
+  - minecraft:blue_wool
+  - minecraft:dark_oak_planks
+  - minecraft:dark_oak_log
+  - minecraft:dark_oak_fence

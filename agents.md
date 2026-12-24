@@ -56,7 +56,7 @@ The sections below are the operational knowledge base. Linked from the READMEs:
 - [Biome Distribution Balancing](#biome-distribution-balancing--reference) — distribution tuning, the flatness gate, sealevel-locked biomes, runaway-biome patterns.
 - [Sampler / Noise Reference](#sampler--noise-reference) — FBM frequency trap, output ranges, LinearNormalizer calibration, EXPRESSION scoping, terraces, interpolation bleed.
 - [Special Caves / Carving Reference](#special-caves--carving-reference) — `special_caves`, carving sign convention, extrusion-vs-carving, discontinuity fixes.
-- [Level Water above the Sea](#level-water-above-the-sea--reference) — pools, falls and banks (SAKURA_STREAMS), and the check for water in steps.
+- [Open Water in Wetland Biomes](#open-water-in-wetland-biomes--reference) — water at the ocean's level (BAMBOO_BASIN, SAKURA_STREAMS), and the check for water in steps.
 - [Feature Stage Blending Reference](#feature-stage-blending-reference) — how `trees`/`flora` blend across biome borders, and how to suppress unwanted bleed.
 
 ---
@@ -709,34 +709,24 @@ This avoids Terra's inheritance ambiguity when multiple parents define `carving`
 
 ---
 
-# Level Water above the Sea — Reference
+# Open Water in Wetland Biomes — Reference
 
-Water that a palette puts "on the ground" follows the ground: on a slope it lies in steps of one block. SAKURA_STREAMS did
-that until HomeHub WI-574. Its water now lies level, and this is the way to do it in another biome.
+**All open water of a flat, wet biome is the ocean's, at the ocean's level.** That is how BAMBOO_BASIN works, and since
+2026-12-23 SAKURA_STREAMS (the Owner, HomeHub WI-574). The way to do it:
 
-1. **The water's height is a sampler of its own**, constant over a pool, never a function of the ground
-   (`sakuraStreamWater` in `math/samplers/sakura_streams.yml`).
-2. **The palette carves.** A material sampler gets `y`, so a thick layer can put air, water and bed at exact heights
-   (`sakuraStreamMaterial`, `palettes/rearth/mountain_rivers*.yml`). It works per column; the terrain grid of 4 blocks
-   only has to leave the ground *above* the water, by 1.5 blocks at the shore.
-3. **A fall is made of flowing-water blocks that the game's own rule leaves as they are**: beside the upper pool a column with
-   `water[level=1]` at the lip and `water[level=8]` below it, down to the lower pool. Nothing spreads or runs out when somebody
-   builds there.
-4. **Keep raised pools 28 blocks away from the biome's border.** The terrain blend reaches 32 blocks and pulls the ground
-   down to the neighbour's. Nearer to the border the water stands at sea level, as in the neighbouring biome.
-   Neither `BiomeShapeLandmassDist2Center` nor `dist2Coast` is a distance in blocks: `borderWithin` samples places around for
-   their landmass cell, and `sakuraStreamCoast` divides by how fast `dist2Coast` changes there.
-5. **Give a pool a minimum length**, and sample the same places for the ground as for the water. Without that a pool one or two
-   blocks wide appears where a test like `borderWithin` flickers, and the terrain grid of 4 blocks builds no bank for it.
-   The streams are cut into stretches of 12 blocks (`sakuraStreamReachAt`).
-6. **Keep caves away from the bed** (`carving` in `sakura_streams.yml`), or the water hangs over a hole.
-
-`ocean.sampler` is the other way: it sets the height of a biome's sea per column. It suits one body of water per biome.
+1. **Flat ground just above the sea:** `-y + base + BiomeShapeSealevelElevation(x, z)` with `terrain-base-y-level` as the base,
+   and swells of a block or two at most.
+2. **Cut the streams and lakes into that ground**, below `ocean-level`. The ocean fills them by itself.
+3. **No water in the biome's palettes, and no feature that places any on the ground.** A palette follows the ground, so its water
+   lies on every slope in steps of one block. SAKURA_STREAMS had that until 2026-12-22.
+4. **A stream needs 8 blocks of width or more.** The terrain is worked out on a grid of 4 blocks, and a narrower cut falls apart
+   into a string of ponds.
+5. **Take `CARVING_OCEAN` or no carving, not `CARVING_LAND`**, whose caves come up to the ground and would open under the water.
 
 **The check:** [`tools/water_steps`](tools/water_steps/README.md) makes land and lists every biome whose open water lies in
 steps. Run it for the biome after a change to its water or ground.
 
-**Two traps met on the way.** CELLULAR's `return: Angle` runs backwards in three of the eight octants (Seismic's
+**Two traps in the samplers.** CELLULAR's `return: Angle` runs backwards in three of the eight octants (Seismic's
 `atan2`): where x lies below and z above the middle of the cell, and where x lies above it, z below and z is further away.
 Arms drawn with it are cut along the diagonal between the two. And don't divide
 by a bare square root. Asked on 2026-12-22 (a = 3.7, b = 11.3), Java Terra's own expression library gave `a / sqrt(b)`,
@@ -745,8 +735,7 @@ refuses to load a pack with any of the three. Put something around the root, as 
 that out exactly, and it never divides by 0.
 
 **Speed.** A pack sampler in Java Terra remembers only the last place it was sampled at. Where many columns sample the same few
-places, wrap it in `type: CACHE` (without `exp`: the Rust generator doesn't have it and refuses the pack); in this biome that and asking
-fewer places brought the cost of the terrain from 1.5 times that of the old streams to about 1.1 times.
+places, wrap it in `type: CACHE` (without `exp`: the Rust generator doesn't have it and refuses the pack).
 
 ---
 

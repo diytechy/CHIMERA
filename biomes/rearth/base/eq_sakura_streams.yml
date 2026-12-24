@@ -2,59 +2,100 @@ id: EQ_SAKURA_STREAMS
 type: BIOME
 abstract: true
 
-# Low hills around streams. The water itself comes from math/samplers/sakura_streams.yml and the MOUNTAIN_RIVERS
-# palettes; this ground only has to stand above it everywhere, and does so by 1.5 blocks at the shore.
+# Flat ground just above the sea, like EQ_BAMBOO_BASIN, with winding streams cut into it. All its water is the ocean's, at
+# the ocean's level: no palette and no feature of the biome places any, so none can lie higher.
 vars: &variables
-  sea: $meta.yml:ocean-level
-  poolStep: $math/samplers/sakura_streams.yml:variables.poolStep
-  foot: 3        # height of the ground above the sea at the biome's border
-  height: 17     # how much the ground rises from there to the inside
-  variation: 11  # the hills on top of it, up and down
+  base: $customization.yml:terrain-base-y-level
+  swell: 1.5  # low swells of the ground, up and down, in blocks
+  cut: 80     # how steeply the banks go down
+  depth: 7    # how far the bed lies below the ground, in blocks
+  islet: 26   # how steeply the small islands rise from the bed
+  pi: 3.1415926536
+  arm: 1.2566370614 # a fifth of a turn: the angle from one arm to the next
 
 terrain:
   sampler:
     dimensions: 3
     type: EXPRESSION
     variables: *variables
-    expression: -y + ground(x, z) + BiomeShapeSealevelElevation(x, z)
+    expression: -y + base + ground(x, z) + BiomeShapeSealevelElevation(x, z)
     samplers:
       ground:
         dimensions: 2
         type: EXPRESSION
         variables: *variables
-        # The hills, cut down along the streams, gently over the beach and steeply on the rocky side, but never below what
-        # the pool there needs.
-        expression: |
-          sea + max(
-            min(
-              foot + herp(normDistIntoBiome(x, z), 0.05, 0, 0.6, height)
-                + surfaceVariation(x, z) * variation * min(1, normDistIntoBiome(x, z) * 3),
-              min(
-                poolStep * sakuraStreamBeachPool(x, z) + 1.5
-                  + 0.3 * max(0, sakuraStreamBeach(x, z)) + 0.4 * max(0, sakuraStreamBeach(x, z) - 8),
-                poolStep * sakuraStreamCliffPool(x, z) + 1.5 + 1.6 * sakuraStreamCliff(x, z))),
-            max(
-              bank(poolStep * sakuraStreamBeachPool(x, z), max(0, sakuraStreamBeach(x, z))),
-              max(
-                bank(poolStep * sakuraStreamCliffPool(x, z), sakuraStreamCliff(x, z)),
-                if(sakuraStreamNextSystem(x, z) > 24, 0,
-                  bank(poolStep * sakuraStreamReachGround(x, z), sakuraStreamNextSystem(x, z))))))
-        functions:
-          "<<":
-          - math/functions/interpolation.yml:functions
-          bank: # The ground that holds a pool, `way` blocks from its water
-            arguments: [pool, way]
-            expression: pool + 1.5 + min(1, way * 0.3) - max(0, way - 8)
+        # biomeReliefInfluence, as in BiomeShapeSealevelElevation: the streams run on to the next biome on land, but
+        # not up the slope to a river's or the coast's own height.
+        expression: (swells(x, z) * swell + stream(x, z)) * biomeReliefInfluence(x, z)
         samplers:
-          surfaceVariation:
+          swells:
             dimensions: 2
             type: FBM
             sampler:
               type: OPEN_SIMPLEX_2S
-              frequency: 0.002
-            octaves: 3
-            lacunarity: 3.6
-            gain: 0.37
+              frequency: 0.008
+            octaves: 2
+          # How far the ground is cut down for the streams, in blocks: 0 on land, -depth in the middle of a stream. One
+          # system fills a cell: a lake with small islands, and five arms that wind outwards. The MOUNTAIN_RIVERS
+          # palettes read it too.
+          stream:
+            dimensions: 2
+            type: EXPRESSION
+            variables: *variables
+            # The angle from the start of an arm, times how narrow the arms are there, is small in the water.
+            expression: |
+              min(0,
+                max(-depth, cut * (
+                  (|first(x, z) * 3| + wind(fromMiddle(x, z) * 300, 0) * 0.27 - angle(x, z) + 5 * arm) % arm
+                    * lerp(fromMiddle(x, z), -0.98, -0.4, -0.2, 3.5)
+                  - 0.3 + wind(fromMiddle(x, z) * 400, x / 300 + z / 200) * 0.02))
+                + max(0, islets(x, z) - 0.2) * islet * (fromMiddle(x, z) < -0.8))
+            samplers:
+              fromMiddle: # -1 in the middle of the system, 1 far outside
+                dimensions: 2
+                type: LINEAR
+                min: -1
+                max: 0.2
+                sampler: &cell
+                  dimensions: 2
+                  type: CELLULAR
+                  frequency: 1 / ${customization.yml:biomeSpread.cellDistance}
+                  jitter: ${customization.yml:biomeSpread.cellJitter}
+                  distance: Euclidean
+              first:
+                <<: *cell
+                return: CellValue
+              wind:
+                dimensions: 2
+                type: OPEN_SIMPLEX_2S
+                frequency: 0.014
+              islets:
+                dimensions: 2
+                type: OPEN_SIMPLEX_2S
+                frequency: 0.035
+                salt: 7741
+              # The angle around the middle. Seismic's Angle runs backwards in three of the eight octants (agents.md, Open
+              # Water in Wetland Biomes), which would cut arms in two; this turns them round again.
+              angle:
+                dimensions: 2
+                type: EXPRESSION
+                variables: *variables
+                expression: |
+                  if(raw(x, z) > pi, 2 * pi - raw(x, z),
+                    if((raw(x, z) > 0) && (x < middleX(x, z)), pi - raw(x, z),
+                      if((raw(x, z) < -pi / 2) && (x > middleX(x, z)), -pi - raw(x, z), raw(x, z))))
+                samplers:
+                  raw:
+                    <<: *cell
+                    return: Angle
+                  middleX:
+                    <<: *cell
+                    return: NoiseLookup
+                    salt-lookup: false
+                    lookup:
+                      dimensions: 2
+                      type: EXPRESSION
+                      expression: x
   sampler-2d:
     dimensions: 2
     type: CONSTANT

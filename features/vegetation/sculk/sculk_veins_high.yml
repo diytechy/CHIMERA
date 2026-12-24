@@ -27,4 +27,4 @@ structures:
     salt: 727
   structures: 
     - blank: 1
-    - sculk_vein: 5
+    - sculk_vein_soil: 5

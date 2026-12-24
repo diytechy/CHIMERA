@@ -1,0 +1,62 @@
+id: EQ_SCULK_SWAMP
+type: BIOME
+abstract: true
+
+# The ground of Hydraxia's own swamp, made for CHIMERA's sea: round ponds and level floors with one block of water over
+# them, and between them hummocks that climb in steps. Hydraxia's floors lay at several heights and carried puddles; here the
+# lowest floor lies under the sea's own surface, and every other tread stays dry, so no water stands above the sea.
+# EQ_SWAMP, which SWAMP and MUSKEG use, is another shape.
+vars: &variables
+  base: $customization.yml:terrain-base-y-level
+  relief: 50    # Hydraxia's figure: how far the ground would climb without floors and treads, in blocks
+  wet: 11       # how much of that lies under water, in blocks: more makes more water
+  floor: -3.5   # the level floor against the base: its top block is one below the sea's surface
+  tread: 2.5    # from one tread of the hummocks to the next, in blocks
+  pond: 6.5     # how far under the floor's edge the ponds begin, in blocks
+  shoulder: 6   # above this height the hummocks climb more gently, so they stay low like Hydraxia's
+  gentle: 0.4   # how much of the climb is left there
+
+terrain:
+  sampler:
+    dimensions: 3
+    type: EXPRESSION
+    variables: *variables
+    expression: -y + base + ground(x, z) + BiomeShapeSealevelElevation(x, z)
+    samplers:
+      ground:
+        dimensions: 2
+        type: EXPRESSION
+        variables: *variables
+        # Faded with biomeReliefInfluence like the other flat wet biomes, so at the edge only the landmass's own height is left.
+        expression: |
+          max(floor, floor + 1 + terrace(rise(x, z), tread, 0, 0, 1)) * biomeReliefInfluence(x, z)
+            + min(0, rise(x, z) + pond) * biomeReliefInfluence(x, z)
+        samplers:
+          rise: # how far the ground stands above the water's edge; below 0 it is floor or pond
+            dimensions: 2
+            type: EXPRESSION
+            variables: *variables
+            expression: min(climb(x, z), shoulder + (climb(x, z) - shoulder) * gentle)
+            samplers:
+              climb:
+                dimensions: 2
+                type: EXPRESSION
+                variables: *variables
+                expression: (cells(x, z) + 1) / 2 * relief - wet
+                samplers:
+                  cells:
+                    dimensions: 2
+                    type: FBM
+                    octaves: 4
+                    sampler:
+                      type: LINEAR
+                      min: -1
+                      max: 0
+                      sampler:
+                        type: CELLULAR
+                        frequency: 0.005
+
+  sampler-2d:
+    dimensions: 2
+    type: CONSTANT
+    value: 0

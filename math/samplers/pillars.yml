@@ -61,13 +61,15 @@ samplers:
       (pillarGround(x + 0.7071*y, z - 0.7071*y) = pillarGround(x, z)) &&
       (pillarGround(x + 0.9239*y, z - 0.3827*y) = pillarGround(x, z))
 
-  # Does a pillar of radius y fit here? 18 blocks are the 12 of the blend and what the biomes' edges are ragged.
+  # Does a pillar of radius y fit here? 18 blocks are the 12 of the blend and what the biomes' edges are ragged. A smaller number leaves
+  # more pillars, and more of them cut (16: 24 of 177, 18: 9 of 171, on the review world's land).
   pillarFits:
     dimensions: 3
     type: EXPRESSION
     expression: (riverBiomeDistance(x, z) >= y + 22) && pillarRing(x, y + 18, z)
 
-  # The radius EQ_PILLARS gives the pillar of this cell, in blocks: 10 to 20. The cells must be those of its basepillars.
+  # The radius EQ_PILLARS gives the pillar of this cell, in blocks: 10 to 20, with the usual height of the waves in its outline
+  # ((0.28 + 0.05) / 0.022, and 0.12 / 0.022 for the cell's value). The cells must be those of its basepillars.
   pillarRadius:
     dimensions: 2
     type: EXPRESSION

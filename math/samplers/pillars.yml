@@ -9,7 +9,7 @@ samplers:
   # biome-distribution: the cells that decide the biome (BiomeShapeLandmassValue), the sinkholes and canyons of build_rift_regions.yml,
   # and in the mesa regions the climate lists. There MESA_MONUMENTS is the second of four, in temperate-mesa and in desert-mesa, so that
   # neighbouring cells of it count as one. Two cells of it outside the mesa regions still count as different.
-  # Rivers are not in it, see pillarRiverRoom.
+  # Rivers are not in it, see pillarFits.
   pillarGround:
     dimensions: 2
     type: EXPRESSION
@@ -39,14 +39,6 @@ samplers:
           type: EXPRESSION
           expression: if(cold_rift(x, z) || warm_rift(x, z), 1, 0)
 
-  # Blocks to the nearest river biome (add_rivers.yml).
-  pillarRiverRoom:
-    dimensions: 2
-    type: EXPRESSION
-    expression: (continentalRiverDistFar(x, z) - riverEdge) * riverBoundaryDistance(x, z)
-    variables:
-      riverEdge: $customization.yml:river-biome-activation-threshold
-
   # Is the ground the same at 16 places round (x, z)? y is the radius.
   pillarRing:
     dimensions: 3
@@ -73,7 +65,7 @@ samplers:
   pillarFits:
     dimensions: 3
     type: EXPRESSION
-    expression: (pillarRiverRoom(x, z) >= y + 22) && pillarRing(x, y + 18, z)
+    expression: (riverBiomeDistance(x, z) >= y + 22) && pillarRing(x, y + 18, z)
 
   # The radius EQ_PILLARS gives the pillar of this cell, in blocks: 10 to 20. The cells must be those of its basepillars.
   pillarRadius:

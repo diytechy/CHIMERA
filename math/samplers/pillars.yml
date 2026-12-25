@@ -1,0 +1,98 @@
+# The room that a pillar of EQ_PILLARS (MESA_MONUMENTS, SNOWY_SPIRES) has before its biome ends (HomeHub WI-608).
+#
+# At a border the terrain blend takes away everything that stands high, from 12 blocks inside the biome on (LANDMARK_BLEND). A pillar that
+# reaches into that strip was cut along it, with a straight wall as high as itself. So a pillar stands only where it fits whole:
+# with its own radius, or as a thinner one, or not at all. Everything here is asked at the centre of the pillar's cell, so that all of
+# the pillar gets the same answer and stays round.
+samplers:
+  # A number for the biome at a place: two places with the same number have no border of the biome between them. It must follow
+  # biome-distribution: the cells that decide the biome (BiomeShapeLandmassValue), the sinkholes and canyons of build_rift_regions.yml,
+  # and in the mesa regions the climate lists. There MESA_MONUMENTS is the second of four, in temperate-mesa and in desert-mesa, so that
+  # neighbouring cells of it count as one. Two cells of it outside the mesa regions still count as different.
+  # Rivers are not in it, see pillarFits.
+  pillarGround:
+    dimensions: 2
+    type: EXPRESSION
+    expression: |
+      if((warped_pit(x, z) > 0) && (riftWellPlacement(x, z) > 0), -6,
+      if((warpedRift(x, z) > 0) && (riftCanyon(x, z) >= canyonFloor), -7,
+      if(mesaPresent(x, z) <= 0, BiomeShapeLandmassValue(x, z),
+      if((BiomeShapeLandmassValue(x, z) < -0.5) || (BiomeShapeLandmassValue(x, z) >= 0), BiomeShapeLandmassValue(x, z) + 3,
+      if(BiomeShapeMesaTemperature(x, z) < temperate, 10,
+      if((BiomeShapeMesaTemperature(x, z) < hot) || (BiomeShapeMesaPrecipitation(x, z) < wet), 12, 11))))))
+    variables:
+      # Where the weighted lists change, on their scale of -1 to 1.
+      canyonFloor: -1 + 2 * 16 / 25 # build_rift_regions.yml: 16 of 25 are land
+      temperate: -1 + 2 * 9 / 21    # climate/temperature.yml: from temperate-mesa on
+      hot: -1 + 2 * 14 / 21         # climate/temperature.yml: from hot-mesa on
+      wet: -1 + 2 * 6 / 12          # climate/precipitation.yml: from tropical-mesa on
+    samplers:
+      warpedRift: # the warp of build_rift_regions.yml, as warped_pit in rifts.yml
+        dimensions: 2
+        type: DOMAIN_WARP
+        amplitude: 60
+        warp:
+          type: OPEN_SIMPLEX_2
+          frequency: 0.002
+        sampler:
+          dimensions: 2
+          type: EXPRESSION
+          expression: if(cold_rift(x, z) || warm_rift(x, z), 1, 0)
+
+  # Is the ground the same at 16 places round (x, z)? y is the radius.
+  pillarRing:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      (pillarGround(x + y, z) = pillarGround(x, z)) &&
+      (pillarGround(x + 0.9239*y, z + 0.3827*y) = pillarGround(x, z)) &&
+      (pillarGround(x + 0.7071*y, z + 0.7071*y) = pillarGround(x, z)) &&
+      (pillarGround(x + 0.3827*y, z + 0.9239*y) = pillarGround(x, z)) &&
+      (pillarGround(x, z + y) = pillarGround(x, z)) &&
+      (pillarGround(x - 0.3827*y, z + 0.9239*y) = pillarGround(x, z)) &&
+      (pillarGround(x - 0.7071*y, z + 0.7071*y) = pillarGround(x, z)) &&
+      (pillarGround(x - 0.9239*y, z + 0.3827*y) = pillarGround(x, z)) &&
+      (pillarGround(x - y, z) = pillarGround(x, z)) &&
+      (pillarGround(x - 0.9239*y, z - 0.3827*y) = pillarGround(x, z)) &&
+      (pillarGround(x - 0.7071*y, z - 0.7071*y) = pillarGround(x, z)) &&
+      (pillarGround(x - 0.3827*y, z - 0.9239*y) = pillarGround(x, z)) &&
+      (pillarGround(x, z - y) = pillarGround(x, z)) &&
+      (pillarGround(x + 0.3827*y, z - 0.9239*y) = pillarGround(x, z)) &&
+      (pillarGround(x + 0.7071*y, z - 0.7071*y) = pillarGround(x, z)) &&
+      (pillarGround(x + 0.9239*y, z - 0.3827*y) = pillarGround(x, z))
+
+  # Does a pillar of radius y fit here? 18 blocks are the 12 of the blend and what the biomes' edges are ragged. A smaller number leaves
+  # more pillars, and more of them cut (16: 24 of 177, 18: 9 of 171, on the review world's land).
+  pillarFits:
+    dimensions: 3
+    type: EXPRESSION
+    expression: (riverBiomeDistance(x, z) >= y + 22) && pillarRing(x, y + 18, z)
+
+  # The radius EQ_PILLARS gives the pillar of this cell, in blocks: 10 to 20, with the usual height of the waves in its outline
+  # ((0.28 + 0.05) / 0.022, and 0.12 / 0.022 for the cell's value). The cells must be those of its basepillars.
+  pillarRadius:
+    dimensions: 2
+    type: EXPRESSION
+    expression: 15 + 5.45 * cell(x, z)
+    samplers:
+      cell:
+        dimensions: 2
+        type: CELLULAR
+        frequency: 0.022
+        jitter: 1
+        distance: Euclidean
+        return: CellValue
+
+  # The radius the pillar gets, 0 for none. Below 7 blocks the waves in its outline would cut it into slices.
+  pillarRoom:
+    dimensions: 2
+    type: EXPRESSION
+    variables:
+      least: 7
+    expression: |
+      if(pillarFits(x, pillarRadius(x, z), z), pillarRadius(x, z),
+      if((pillarRadius(x, z) - 2.5 >= least) && pillarFits(x, pillarRadius(x, z) - 2.5, z), pillarRadius(x, z) - 2.5,
+      if((pillarRadius(x, z) - 5 >= least) && pillarFits(x, pillarRadius(x, z) - 5, z), pillarRadius(x, z) - 5,
+      if((pillarRadius(x, z) - 7.5 >= least) && pillarFits(x, pillarRadius(x, z) - 7.5, z), pillarRadius(x, z) - 7.5,
+      if((pillarRadius(x, z) - 10 >= least) && pillarFits(x, pillarRadius(x, z) - 10, z), pillarRadius(x, z) - 10,
+      0)))))

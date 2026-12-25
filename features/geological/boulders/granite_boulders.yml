@@ -17,6 +17,7 @@ distributor:
           salt: 8244
           frequency: 0.01
       threshold: 0.2
+    - $features/geological/boulders/meta.yml:away-from-rivers
 
 structures:
   distribution:

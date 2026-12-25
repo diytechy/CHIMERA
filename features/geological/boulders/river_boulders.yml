@@ -1,5 +1,6 @@
 id: RIVER_BOULDERS
 type: FEATURE
+# For ROCKY_SHALLOW_OCEAN. Not in a river any more: they stood so close together in COLD_RIVER that they dammed it (HomeHub WI-609).
 
 distributor:
   type: AND

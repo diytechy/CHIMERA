@@ -44,7 +44,5 @@ features:
   - RIVER_SOULSAND
   sculk:
   - RIVER_STEP_TRANSITION
-  landforms:
-  - RIVER_BOULDERS
   river-decoration:
   - COVE_FROZEN_LIGHT

@@ -3,10 +3,13 @@ type: FEATURE
 extends: BOULDER_SURFACE_LOCATOR
 
 distributor:
-  type: PADDED_GRID
-  width: 27
-  padding: 11
-  salt: 4532
+  type: AND
+  distributors:
+    - type: PADDED_GRID
+      width: 27
+      padding: 11
+      salt: 4532
+    - $features/geological/boulders/meta.yml:away-from-rivers
 
 locator:
   type: SURFACE

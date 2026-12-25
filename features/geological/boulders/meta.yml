@@ -1,0 +1,26 @@
+# Boulders on land keep away from rivers (HomeHub WI-609). One rule in three widths, each as wide as its boulders reach from their
+# middle and about 5 blocks more, because riverBiomeDistance is not exact. None lies in a river or on its bank then.
+# In the distributor of a boulder: - $features/geological/boulders/meta.yml:<width>
+# A SAMPLER distributor places where the sampler is BELOW the threshold, therefore both have a minus.
+# riverBiomeDistance (math/samplers/rivers.yml) knows every river: all of them come from the same network.
+
+# radius 3 and a warp of 2: the SMALL_ ones, which lie in patches
+away-from-rivers-small:
+  type: SAMPLER
+  sampler: &distance
+    type: EXPRESSION
+    dimensions: 2
+    expression: -riverBiomeDistance(x, z)
+  threshold: -14
+
+# radius 8 and a warp of 5
+away-from-rivers:
+  type: SAMPLER
+  sampler: *distance
+  threshold: -18
+
+# GIANT_BOULDERS, up to 21 to each side
+away-from-rivers-giant:
+  type: SAMPLER
+  sampler: *distance
+  threshold: -26

@@ -249,6 +249,14 @@ samplers:
       herp(continents(x,z),oceanFar,1.0,oceanNear,continentalRiverDistSparseNormalized(x,z))
     functions: $math/functions/interpolation.yml:functions
 
+  # Blocks to the nearest river biome (add_rivers.yml), 0 or less in it. Good to about 5 blocks near the river, to 10 at 40 blocks.
+  riverBiomeDistance:
+    dimensions: 2
+    type: EXPRESSION
+    expression: (continentalRiverDistFar(x, z) - riverEdge) * riverBoundaryDistance(x, z)
+    variables:
+      riverEdge: $customization.yml:river-biome-activation-threshold
+
   continentalRiverLevel:
     dimensions: 2
     type: EXPRESSION

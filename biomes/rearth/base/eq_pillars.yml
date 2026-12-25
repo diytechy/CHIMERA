@@ -34,13 +34,14 @@ terrain:
         type: EXPRESSION
         variables: *variables
         expression: |
-          pillarsExist(x,z) * (
+          if(pillarWidth(x,z) > 0, 1, 0) * (
             -basepillars(x,z) - 0.72    // basic pillars
+            - (15 + 5.45 * basepillarsCenter(x,z) - pillarWidth(x,z)) * 0.022 // thinner where the border is near
             + basepillarsCenter(x,z) * 0.12 // vary whole pillar size
             + pillarWidthRand(y, x / 10) * 0.09 // vary size along height
             + (min(0, base  + (BiomeShapeLandmassElevation(x,z) + pillarHeight) * (basepillarsCenter(x,z) * 0.4 + 1) - y) / 12)^3  // top cap
           //)
-          ) - (1 - pillarsExist(x,z))
+          ) - if(pillarWidth(x,z) > 0, 0, 1)
         samplers:
           basepillars: &pillarConf
             dimensions: 2
@@ -48,7 +49,8 @@ terrain:
             frequency: 0.022
             jitter: 1
             distance: Euclidean
-          pillarsExist:
+          # The radius of the pillar in this cell, 0 where none stands: math/samplers/pillars.yml.
+          pillarWidth:
             <<: *pillarConf
             return: NoiseLookup
             salt-lookup: false
@@ -57,7 +59,7 @@ terrain:
               #type: CONSTANT
               #value: 1
               type: EXPRESSION
-              expression: if(biomeInfluence(x,z)>0.4,1,0)
+              expression: if(biomeInfluence(x,z)>0.4,pillarRoom(x,z),0)
           basepillarsCenter:
             <<: *pillarConf
             return: CellValue

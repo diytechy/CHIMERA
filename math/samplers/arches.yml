@@ -1,0 +1,263 @@
+# Arches of EQ_ARCH_OCEAN and EQ_FROZEN_ARCH_OCEAN (STONEGATE_SEAS, ARCTIC_ARCHES) near the border of their biome (HomeHub WI-611).
+#
+# An arch is up to 95 blocks long. Near the border the terrain blend cut it off, with a straight wall or a leg that ended in the air. So
+# every arch near a border is asked as a whole whether it fits into its biome:
+#   - it fits: it stands as it is;
+#   - its top fits, but a leg does not: that leg comes down sooner and steeper;
+#   - otherwise a smaller arch stands in the room that is left, and none if that is less than 0.35 of its length.
+# So that the blend doesn't take these arches away again, the equations let them outweigh the neighbours (`land` in eq_arch_ocean.yml).
+# An arch far from every border is not touched.
+#
+# The arches stand in two directions, A and B. Below, x is the way along the arches of a direction (u) and z the way across them (v), both as
+# `rotate` gives them in the equations; y is the angle of the direction. An arch is known by the u and v of its top.
+
+# The shape of the arches; the equations take it from here.
+variables: &shape
+  base: 55
+  height: 29
+  archRadius: 14
+  angle: 1.1  # direction A; B has -angle / 2
+  riseA: 19   # how much higher than `base` the arches of each direction stand
+  riseB: 15
+  water: 62
+  half: 20.5  # half the length of an arch at the water, along u
+
+samplers:
+  # Which of the arch biomes is at a place: 1 STONEGATE_SEAS, 2 ARCTIC_ARCHES, 0 any other. It must follow biome-distribution: the ocean
+  # part of climate/temperature.yml and climate/elevation.yml, the archipelagos of Distribute_Major_Regions.yml (the last 1 of 21, which
+  # never holds arches), and the lists of the shallow oceans in set_biomes_in_climates_origen.yml.
+  archBiome:
+    dimensions: 2
+    type: EXPRESSION
+    expression: |
+      if(continentsWithSpots(x, z) >= 0, 0,
+      if(BiomeShapeOceanElevation(x, z) <= shallow, 0,
+      if((BiomeShapeOceanValue(x, z) >= archipelago) && (BiomeShapeOceanContinents(x, z) > -0.2), 0,
+      if((BiomeShapeOceanTemperature(x, z) < hot) && (BiomeShapeLandmassMountains(x, z) > highlands), 0,
+      if(BiomeShapeOceanTemperature(x, z) < boreal, if(BiomeShapeOceanValue(x, z) >= 1/2, 1, if(BiomeShapeOceanValue(x, z) >= 0, 2, 0)),
+      if(BiomeShapeOceanTemperature(x, z) < lukewarm, if(BiomeShapeOceanValue(x, z) >= 1/3, 1, 0),
+      if(BiomeShapeOceanTemperature(x, z) < temperate, 0,
+      if(BiomeShapeOceanTemperature(x, z) < hot, if(BiomeShapeOceanValue(x, z) >= 3/5, 1, 0),
+      if((BiomeShapeOceanValue(x, z) >= 1/7) && (BiomeShapeOceanValue(x, z) < 3/7), 1, 0)))))))))
+    variables:
+      shallow: $customization.yml:ocean-shallow-threshold
+      highlands: ((${math/samplers/elevation.yml:variables.mountainMaskFull} - ${math/samplers/elevation.yml:variables.mountainMaskZero}) * 0.35 + ${math/samplers/elevation.yml:variables.mountainMaskZero})
+      # Where the weighted lists change, on their scale of -1 to 1. Temperature has 21 parts.
+      archipelago: -1 + 2 * 20 / 21
+      boreal: -1 + 2 * 3 / 21
+      lukewarm: -1 + 2 * 9 / 21
+      temperate: -1 + 2 * 12 / 21
+      hot: -1 + 2 * 16 / 21
+
+  # The same cells as pillarRand and archMask in the equations.
+  archRand: &cells
+    dimensions: 2
+    type: CELLULAR
+    frequency: 0.012
+    jitter: 0.2
+    return: CellValue
+  # v of the middle of the arch at (v, 0).
+  archMiddle:
+    <<: *cells
+    return: NoiseLookup
+    salt-lookup: false
+    lookup:
+      dimensions: 2
+      type: EXPRESSION
+      expression: x
+  # u of the nearest top on the line v.
+  archTop:
+    dimensions: 2
+    type: EXPRESSION
+    variables: *shape
+    expression: |
+      ((6.283185307 * round(((x * 1.3 + archRand(0, z) * 25) / archRadius + 1.570796327) / 6.283185307) - 1.570796327) * archRadius
+        - archRand(0, z) * 25) / 1.3
+
+  # archBiome and biomeInfluence at (u, v), by the inverse of `rotate`. Not divided by cos(2 * y): Terra's sines are rounded, and that is off by
+  # up to a block far from the origin.
+  archBiomeAt:
+    dimensions: 3
+    type: EXPRESSION
+    expression: archBiome((cos(y) * x + sin(y) * z) / (cos(y)^2 - sin(y)^2), (sin(y) * x + cos(y) * z) / (cos(y)^2 - sin(y)^2))
+  archInfluenceAt:
+    dimensions: 3
+    type: EXPRESSION
+    expression: biomeInfluence((cos(y) * x + sin(y) * z) / (cos(y)^2 - sin(y)^2), (sin(y) * x + cos(y) * z) / (cos(y)^2 - sin(y)^2))
+
+  # The biome at (u, v) if it is the same over the width of an arch, else 0. An arch is about 10 blocks wide to each side; asking 6 lets the
+  # border shave a little off its side, which doesn't show. Asking 13 leaves a seventh fewer arches.
+  archFits:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      if((archBiomeAt(x, y, z + 3) = archBiomeAt(x, y, z)) && (archBiomeAt(x, y, z - 3) = archBiomeAt(x, y, z)) &&
+         (archBiomeAt(x, y, z + 6) = archBiomeAt(x, y, z)) && (archBiomeAt(x, y, z - 6) = archBiomeAt(x, y, z)), archBiomeAt(x, y, z), 0)
+
+  # 1 for an arch far from every border, by its top: the same biome 24 blocks to each side and beyond both ends, and nothing fades.
+  archFar:
+    dimensions: 3
+    type: EXPRESSION
+    expression: |
+      if((wide(x, y, z) = archBiomeAt(x, y, z)) &&
+         (wide(x - 12.3, y, z) = archBiomeAt(x, y, z)) && (wide(x + 12.3, y, z) = archBiomeAt(x, y, z)) &&
+         (wide(x - 24.6, y, z) = archBiomeAt(x, y, z)) && (wide(x + 24.6, y, z) = archBiomeAt(x, y, z)) &&
+         (archInfluenceAt(x, y, z) >= 1) &&
+         (archInfluenceAt(x - 10.2, y, z) >= 1) && (archInfluenceAt(x + 10.2, y, z) >= 1) &&
+         (archInfluenceAt(x - 20.5, y, z) >= 1) && (archInfluenceAt(x + 20.5, y, z) >= 1), 1, 0)
+    samplers:
+      wide:
+        dimensions: 3
+        type: EXPRESSION
+        expression: |
+          if((archBiomeAt(x, y, z + 24) = archBiomeAt(x, y, z)) && (archBiomeAt(x, y, z - 24) = archBiomeAt(x, y, z)), archBiomeAt(x, y, z), 0)
+
+  # From here on, places along an arch are given in parts of `half`: -1 and 1 are its feet, 0 is its top.
+  # Where an arch is laid out from, by its top: the top, or a place beside it that has room. 9: nowhere.
+  archSeat:
+    dimensions: 3
+    type: EXPRESSION
+    variables: *shape
+    expression: |
+      if(archFits(x, y, z) > 0, 0,
+      if(archFits(x + 0.4 * half, y, z) > 0, 0.4,
+      if(archFits(x - 0.4 * half, y, z) > 0, -0.4,
+      if(archFits(x + 0.7 * half, y, z) > 0, 0.7,
+      if(archFits(x - 0.7 * half, y, z) > 0, -0.7, 9)))))
+  # From there outwards: where the arch can start and where it can end, by its top. 9: nowhere.
+  archFrom:
+    dimensions: 3
+    type: EXPRESSION
+    variables: *shape
+    expression: if(archSeat(x, y, z) > 2, 9, max(archSeat(x, y, z) - reach(x + archSeat(x, y, z) * half, y, z), -1))
+    samplers:
+      reach:
+        dimensions: 3
+        type: EXPRESSION
+        variables: *shape
+        expression: |
+          if(archFits(x - 0.2 * half, y, z) != archFits(x, y, z), 0,
+          if(archFits(x - 0.4 * half, y, z) != archFits(x, y, z), 0.2,
+          if(archFits(x - 0.6 * half, y, z) != archFits(x, y, z), 0.4,
+          if(archFits(x - 0.8 * half, y, z) != archFits(x, y, z), 0.6,
+          if(archFits(x - 1.0 * half, y, z) != archFits(x, y, z), 0.8,
+          if(archFits(x - 1.2 * half, y, z) != archFits(x, y, z), 1.0,
+          if(archFits(x - 1.4 * half, y, z) != archFits(x, y, z), 1.2,
+          if(archFits(x - 1.6 * half, y, z) != archFits(x, y, z), 1.4, 1.6))))))))
+  archTo:
+    dimensions: 3
+    type: EXPRESSION
+    variables: *shape
+    expression: if(archSeat(x, y, z) > 2, 9, min(archSeat(x, y, z) + reach(x + archSeat(x, y, z) * half, y, z), 1))
+    samplers:
+      reach:
+        dimensions: 3
+        type: EXPRESSION
+        variables: *shape
+        expression: |
+          if(archFits(x + 0.2 * half, y, z) != archFits(x, y, z), 0,
+          if(archFits(x + 0.4 * half, y, z) != archFits(x, y, z), 0.2,
+          if(archFits(x + 0.6 * half, y, z) != archFits(x, y, z), 0.4,
+          if(archFits(x + 0.8 * half, y, z) != archFits(x, y, z), 0.6,
+          if(archFits(x + 1.0 * half, y, z) != archFits(x, y, z), 0.8,
+          if(archFits(x + 1.2 * half, y, z) != archFits(x, y, z), 1.0,
+          if(archFits(x + 1.4 * half, y, z) != archFits(x, y, z), 1.2,
+          if(archFits(x + 1.6 * half, y, z) != archFits(x, y, z), 1.4, 1.6))))))))
+
+  # For the equations, at (u, v). One for each direction: Terra remembers the last answer of a flat sampler of the pack, not of a 3D one, and
+  # the equations ask the same column again at every height.
+  # Near: 1 on an arch near a border, 0 on the others and beside them.
+  archNearA: &near
+    dimensions: 2
+    type: EXPRESSION
+    variables: *shape
+    expression: |
+      if(abs(z - archMiddle(z, 0)) > 18, 0,
+      (1 - archFar(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0))) * min((18 - abs(z - archMiddle(z, 0))) / 5, 1))
+  archNearB:
+    <<: *near
+    expression: |
+      if(abs(z - archMiddle(z, 0)) > 18, 0,
+      (1 - archFar(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0))) * min((18 - abs(z - archMiddle(z, 0))) / 5, 1))
+
+  # Whole: the height of the middle of an arch that stands as ever, without its rise. Line: that of the arch that stands, -200 for none.
+  archWhole:
+    dimensions: 2
+    type: EXPRESSION
+    variables: *shape
+    expression: base - height * (archRand(0, z) * 0.3 + 1) * sin((x * 1.3 + archRand(0, z) * 25) / archRadius)
+  archLineA: &line
+    dimensions: 2
+    type: EXPRESSION
+    variables: *shape
+    expression: |
+      if(archNearA(x, z) = 0, archWhole(x, z),
+      line(archWhole(x, z), base, height * (archRand(0, z) * 0.3 + 1), x - archTop(x, archMiddle(z, 0)),
+        archFrom(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0)),
+        archTo(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0)), water - riseA, half, 1.3 / archRadius))
+    functions:
+      line: # d: the way from the top; level: the water
+        arguments: [whole, base, high, d, from, to, level, half, turn]
+        expression: |
+          if((from < -0.99) && (to > 0.99), whole,
+          if((from > 2) || (to > 2) || (to - from < 0.69), -200,
+          if((from <= -0.39) && (to >= 0.39),
+            // full height, each leg as long as it has room
+            base + high * cos(min(abs(d) / if(d < 0, -from, to) * turn, 3.141592654)),
+            // a smaller arch: over the water its height shrinks with its length
+            min(base + high * cos(min(abs(d - (from + to) / 2 * half) / ((to - from) / 2) * turn, 3.141592654)), level)
+              + max(base + high * cos(min(abs(d - (from + to) / 2 * half) / ((to - from) / 2) * turn, 3.141592654)) - level, 0)
+              * ((to - from) / 2)^0.85)))
+  archLineB:
+    <<: *line
+    expression: |
+      if(archNearB(x, z) = 0, archWhole(x, z),
+      line(archWhole(x, z), base, height * (archRand(0, z) * 0.3 + 1), x - archTop(x, archMiddle(z, 0)),
+        archFrom(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0)),
+        archTo(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0)), water - riseB, half, 1.3 / archRadius))
+
+  # Wide: how wide the arch is against others. A smaller arch is a little slimmer.
+  archWideA: &wide
+    dimensions: 2
+    type: EXPRESSION
+    variables: *shape
+    expression: |
+      if(archNearA(x, z) = 0, 1,
+      wide(archFrom(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0)),
+        archTo(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0))))
+    functions:
+      wide:
+        arguments: [from, to]
+        expression: if((from > 2) || (to > 2) || (to - from < 0.69) || ((from <= -0.39) && (to >= 0.39)), 1, ((to - from) / 2)^0.25)
+  archWideB:
+    <<: *wide
+    expression: |
+      if(archNearB(x, z) = 0, 1,
+      wide(archFrom(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0)),
+        archTo(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0))))
+
+  # Tall: how thick it is up and down against others. A steep leg needs more, or it breaks into slices.
+  archTallA: &tall
+    dimensions: 2
+    type: EXPRESSION
+    variables: *shape
+    expression: |
+      if(archNearA(x, z) = 0, 1,
+      tall(x - archTop(x, archMiddle(z, 0)),
+        archFrom(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0)),
+        archTo(archTop(x, archMiddle(z, 0)), angle, archMiddle(z, 0)), 1.3 / archRadius))
+    functions:
+      tall:
+        arguments: [d, from, to, turn]
+        expression: |
+          if((from > 2) || (to > 2) || (to - from < 0.69), 1,
+          if((from <= -0.39) && (to >= 0.39),
+            1 + (1 / if(d < 0, -from, to) - 1) * sin(min(abs(d) / if(d < 0, -from, to) * turn, 3.141592654)),
+            ((to - from) / 2)^0.25))
+  archTallB:
+    <<: *tall
+    expression: |
+      if(archNearB(x, z) = 0, 1,
+      tall(x - archTop(x, archMiddle(z, 0)),
+        archFrom(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0)),
+        archTo(archTop(x, archMiddle(z, 0)), -angle / 2, archMiddle(z, 0)), 1.3 / archRadius))

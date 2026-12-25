@@ -220,6 +220,7 @@ are listed per file. To **see** any of these, render them with the NoiseTool CLI
 | `rivers.yml` | River distance/placement | `continentalRiverDist`, `continentalRiverSupportDensity`, far-river grids | 🔶 fork (river support density feeds the fork's `terrain.min-density`) |
 | `rifts.yml` | Rift/canyon regions | `riftRegions`, `riftContinents`, `cold_pit`, `warm_pit`, `riftLandDistributor` | 🔶 fork |
 | `pillars.yml` | The room a pillar of `EQ_PILLARS` has before its biome ends | `pillarGround`, `pillarRoom` | 🔶 fork |
+| `arches.yml` | How the arches of `EQ_ARCH_OCEAN` and `EQ_FROZEN_ARCH_OCEAN` end at the border of their biome | `archBiome`, `archLineA`, `archNearA` | 🔶 fork |
 | `trenches.yml` | Ocean trenches | trench distance/shape samplers | 🔶 fork |
 | `spots.yml` | Point features (volcanoes, sinkholes, special caves) | `special_caves`, `special_caveDist`, `platforms`, `spotTemperature`, `spotPlacer` | 🔶 fork |
 | `special_cave_carving.yml` | Special-cave carvers | carving samplers for `EQ_INFERNO_ISLE` et al. | 🔶 fork |

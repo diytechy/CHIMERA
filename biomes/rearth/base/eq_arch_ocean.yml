@@ -3,11 +3,12 @@ type: BIOME
 abstract: true
 
 vars: &variables
-  base: 55
-  height: 29
+  # The line of the arches, and how one ends at the border of the biome: math/samplers/arches.yml.
+  base: $math/samplers/arches.yml:variables.base
+  angle: $math/samplers/arches.yml:variables.angle
+  riseA: $math/samplers/arches.yml:variables.riseA
+  riseB: $math/samplers/arches.yml:variables.riseB
   archHeight: 3
-  archRadius: 14
-  angle: 1.1
   oceanBase: $customization.yml:terrain-ocean-base-y-level
 
 terrain:
@@ -17,13 +18,26 @@ terrain:
     variables: *variables
     expression: |
       // positive / higher = solid
-        max(-y + lerp(biomeInfluence(x,z),
+        land(-y + lerp(biomeInfluence(x,z),
           0, oceanBase + oceanElevationBlockHeight(x,z),
           1, base + sampler2d(x,z)
-        ), -3) +
-        max(arches(rotate(x, z, angle), y - 19, rotate(z, x, angle)) * 10, -3) * biomeInfluence(x,z) +
-        max(arches(rotate(x, z, -angle / 2), y - 15, rotate(z, x, -angle / 2)) * 10, -3) * biomeInfluence(x,z)
+        ),
+        archesA(rotate(x, z, angle), y - riseA, rotate(z, x, angle)) * 10,
+        archNearA(rotate(x, z, angle), rotate(z, x, angle)),
+        archesB(rotate(x, z, -angle / 2), y - riseB, rotate(z, x, -angle / 2)) * 10,
+        archNearB(rotate(x, z, -angle / 2), rotate(z, x, -angle / 2)),
+        biomeInfluence(x,z))
     functions:
+      # The ground, and the arches of both directions on it. Near the border (nearA, nearB) an arch doesn't fade with the biome, and from
+      # 7 blocks over the ground on it counts 8 times, with the air close to it, so that the neighbours can't outweigh it in the blend.
+      land:
+        arguments: [ground, a, nearA, b, nearB, influence]
+        expression: |
+          (max(ground, -3)
+            + if((nearA > 0) && (a > 0), a, max(a, -3) * influence)
+            + if((nearB > 0) && (b > 0), b, max(b, -3) * influence))
+          * (1 + 7 * min(max((-ground - 3) / 4, 0), 1)
+            * max(nearA * min(max((a + 40) / 20, 0), 1), nearB * min(max((b + 40) / 20, 0), 1)))
       rotate:
         arguments: [x, y, rad]
         expression: x * cos(rad) - y * sin(rad)
@@ -43,22 +57,15 @@ terrain:
             octaves: 3
             lacunarity: 2
             gain: 0.5
-      arches:
+      archesA: &arches
         dimensions: 3
         type: EXPRESSION
         variables: *variables
         expression: |
           // positive / higher = solid
-          (-abs((base + height * (pillarRand(0, z) * 0.3 + 1) * wave(x * 1.3 + pillarRand(0, z) * 25, archRadius)) - y) + archHeight) / archHeight
-          - (archMask(z, 0) + 0.98) * 190 * (pillarRand(0, z) * 0.4 + 1)
+          (-abs(archLineA(x, z) - y) / archTallA(x, z) + archHeight) / archHeight
+          - ((archMask(z, 0) + 1) / archWideA(x, z)^2 - 0.02) * 190 * (pillarRand(0, z) * 0.4 + 1)
           + widthRandom(x,y,z) * 0.8
-        functions:
-          wave:
-            arguments: [x, frequency]
-            expression: -sin(x / frequency)
-          smoothAbs:
-            arguments: [x]
-            expression: sqrt(x * x)
         samplers:
           widthRandom:
             dimensions: 3
@@ -79,6 +86,13 @@ terrain:
               type: CELLULAR
               frequency: 0.012
               jitter: 0.2
+      archesB:
+        <<: *arches
+        expression: |
+          // positive / higher = solid
+          (-abs(archLineB(x, z) - y) / archTallB(x, z) + archHeight) / archHeight
+          - ((archMask(z, 0) + 1) / archWideB(x, z)^2 - 0.02) * 190 * (pillarRand(0, z) * 0.4 + 1)
+          + widthRandom(x,y,z) * 0.8
 
   sampler-2d:
     dimensions: 2

@@ -507,6 +507,8 @@ samplers:
     expression: spotMinElev(x,z) - SinkholeDepth(x,z)
 
   
+  # The special caves are asked for at every height they can stand at. What depends on the column alone is asked first:
+  # it is known after the first time and mostly says no, and then the cave's shape, slow to work out, isn't asked at all.
   special_cavePresent:
     dimensions: 3
     type: EXPRESSION
@@ -515,8 +517,8 @@ samplers:
     variables:
       act_dist: ${customization.yml:special_cave_biome_activation}
     expression: |
-      (special_caves(x,y,z) < act_dist) && 
-      (special_caveElevation(x, z) > 0.0)
+      (special_caveElevation(x, z) > 0.0) &&
+      (special_caves(x,y,z) < act_dist)
     
   special_caveInferno:
     dimensions: 3
@@ -524,9 +526,9 @@ samplers:
     variables:
       hot_threshold: 0.3
     expression: |
-      special_cavePresent(x,y,z) && 
+      (special_caveVariation(x,z)>hot_threshold) &&
       (special_caveTemperature(x,z)>0) &&
-      (special_caveVariation(x,z)>hot_threshold)
+      special_cavePresent(x,y,z)
     
   special_caveNonInferno:
     dimensions: 3
@@ -535,8 +537,8 @@ samplers:
       not_hot_threshold: -0.3
     #Because these distribute to multiple, need to convert to another distribution range for placement (0,1).
     expression: |
-      if((special_cavePresent(x,y,z)) &&
-      (special_caveVariation(x,z)<not_hot_threshold),
+      if((special_caveVariation(x,z)<not_hot_threshold) &&
+      (special_cavePresent(x,y,z)),
         (not_hot_threshold - special_caveVariation(x,z))/(1+not_hot_threshold),
         0)
 

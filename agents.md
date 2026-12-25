@@ -735,7 +735,8 @@ refuses to load a pack with any of the three. Put something around the root, as 
 that out exactly, and it never divides by 0.
 
 **Speed.** A pack sampler in Java Terra remembers only the last place it was sampled at. Where many columns sample the same few
-places, wrap it in `type: CACHE` (without `exp`: the Rust generator doesn't have it and refuses the pack).
+places, wrap it in `type: CACHE` (without `exp`: the Rust generator doesn't have it and refuses the pack). `a && b` doesn't work `b` out when
+`a` is 0, so in a rule asked at every height put what depends on x and z alone first and the three-dimensional shape last.
 
 ---
 

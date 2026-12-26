@@ -1,7 +1,8 @@
 id: BLACKSTONE_CAVERNS
 type: BIOME
 extends: [ BASE_HYDRAXIA_CAVERN ]
-vanilla: minecraft:basalt_deltas
+# Not a Nether name such as basalt_deltas: the game may then put Nether portals, fortresses and mobs here
+vanilla: minecraft:dripstone_caves
 
 palette:
   - BLACKSTONE_CAVERNS: 319

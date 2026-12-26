@@ -8,8 +8,8 @@ num yTranslate = 0;
 
 for (num x = -radius - warp; x < radius + warp; x = x + 1) {
     for (num z = -radius - warp; z < radius + warp; z = z + 1) {
-        // Terra runs a sampler that is given a height as if it were given none, so the warp is one and the same
-        // in all three directions and at every height. It is asked for once a column, before the heights' loop.
+        // simplex3 has three dimensions, but Terra's sampler() in a script leaves out the height it is given. So the
+        // warp is the same in all three directions and at every height, and is asked for once a column.
         num shift = warp * sampler("simplex3",
             warpFreq * (x + originX()),
             originY(),

@@ -8,20 +8,14 @@ num yTranslate = 0;
 
 for (num x = -radius - warp; x < radius + warp; x = x + 1) {
     for (num z = -radius - warp; z < radius + warp; z = z + 1) {
+        // simplex3 has three dimensions, but Terra's sampler() in a script leaves out the height it is given. So the
+        // warp is the same in all three directions and at every height, and is asked for once a column.
+        num shift = warp * sampler("simplex3",
+            warpFreq * (x + originX()),
+            originY(),
+            warpFreq * (z + originZ()));
         for (num y = 3; y > -3; y = y - 1) {
-        num warpX = warp * sampler("simplex3",
-                warpFreq * (x + originX()),
-                warpFreq * (y + originY() + 1000),
-                warpFreq * (z + originZ()));
-            num warpY = warp * sampler("simplex3",
-                warpFreq * (x + originX()),
-                warpFreq * (y + originY() + 2000),
-                warpFreq * (z + originZ()));
-            num warpZ = warp * sampler("simplex3",
-                warpFreq * (x + originX()),
-                warpFreq * (y + originY() + 3000),
-                warpFreq * (z + originZ()));
-            if (pow(x + warpX, 2) + pow((y + warpY) * squish, 2) + pow(z + warpZ, 2) < radiusSquared) {
+            if (pow(x + shift, 2) + pow((y + shift) * squish, 2) + pow(z + shift, 2) < radiusSquared) {
                 if (getBlock(x, y + yTranslate, z) == "minecraft:air" &&
                     structure(x, y + yTranslate - 1, z, "is_snow_placeable", "NONE")) {
 
